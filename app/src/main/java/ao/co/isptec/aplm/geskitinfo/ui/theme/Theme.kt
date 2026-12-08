@@ -6,66 +6,54 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.BlendMode.Companion.Color
 import androidx.compose.ui.graphics.Color
 
-
 private val LightColorScheme = lightColorScheme(
-    primary = GesKitBlue,
-    onPrimary = GesKitWhite,
-    primaryContainer = GesKitSkyBlue,
-    onPrimaryContainer = GesKitNavy,
+    primary = SignalYellow,
+    onPrimary = OnSignalYellow,
 
-    secondary = GesKitBlueLight,
-    onSecondary = GesKitWhite,
-    secondaryContainer = Color(0xFFDCEBF7),
-    onSecondaryContainer = GesKitNavy,
+    secondary = PetrolGreen,
+    onSecondary = Color.White,
 
-    tertiary = GesKitSuccess,
-    onTertiary = GesKitWhite,
+    tertiary = BrickRed,
+    onTertiary = Color.White,
 
-    background = GesKitBackground,
-    onBackground = GesKitTextPrimary,
+    background = BackgroundLight,
+    onBackground = Graphite,
 
-    surface = GesKitSurface,
-    onSurface = GesKitTextPrimary,
+    surface = SurfaceLight,
+    onSurface = Graphite,
 
-    surfaceVariant = Color(0xFFE8EEF3),
-    onSurfaceVariant = GesKitTextSecondary,
+    surfaceVariant = TileLight,
+    onSurfaceVariant = TextSecondaryLight,
 
-    outline = GesKitOutline,
-
-    error = GesKitError,
-    onError = GesKitWhite
+    outline = OutlineLight,
+    error = BrickRed,
+    onError = Color.White
 )
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Color(0xFF8ABDE5),
-    onPrimary = Color(0xFF103453),
-    primaryContainer = Color(0xFF174A78),
-    onPrimaryContainer = Color(0xFFDCEBF7),
+    primary = SignalYellow,
+    onPrimary = OnSignalYellow,
 
-    secondary = Color(0xFF9BC9EA),
-    onSecondary = Color(0xFF103453),
-    secondaryContainer = Color(0xFF244B69),
-    onSecondaryContainer = Color(0xFFDCEBF7),
+    secondary = PetrolGreenDark,
+    onSecondary = Color(0xFF102321),
 
-    tertiary = Color(0xFF75CDB5),
-    onTertiary = Color(0xFF00382D),
+    tertiary = BrickRedDark,
+    onTertiary = Color(0xFF2B100A),
 
-    background = GesKitDarkBackground,
-    onBackground = GesKitDarkText,
+    background = BackgroundDark,
+    onBackground = TextPrimaryDark,
 
-    surface = GesKitDarkSurface,
-    onSurface = GesKitDarkText,
+    surface = SurfaceDark,
+    onSurface = TextPrimaryDark,
 
-    surfaceVariant = GesKitDarkSurfaceVariant,
-    onSurfaceVariant = GesKitDarkTextSecondary,
+    surfaceVariant = TileDark,
+    onSurfaceVariant = TextSecondaryDark,
 
-    outline = Color(0xFF52697C),
-
-    error = Color(0xFFFFB4AB),
-    onError = Color(0xFF690005)
+    outline = OutlineDark,
+    error = BrickRedDark,
+    onError = Color(0xFF2B100A)
 )
 
 @Composable

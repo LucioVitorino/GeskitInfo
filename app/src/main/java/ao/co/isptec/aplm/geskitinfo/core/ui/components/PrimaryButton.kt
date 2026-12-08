@@ -3,6 +3,7 @@ package ao.co.isptec.aplm.geskitinfo.core.ui.components
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -26,10 +27,12 @@ fun PrimaryButton(
             .fillMaxWidth()
             .height(52.dp),
         enabled = enabled && !loading,
-        shape = MaterialTheme.shapes.medium,
+        shape = RoundedCornerShape(16.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+            disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+            disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant
         )
     ) {
         if (loading) {
@@ -39,7 +42,10 @@ fun PrimaryButton(
                 strokeWidth = 2.dp
             )
         } else {
-            Text(text = text)
+            Text(
+                text = text,
+                style = MaterialTheme.typography.titleLarge
+            )
         }
     }
 }
