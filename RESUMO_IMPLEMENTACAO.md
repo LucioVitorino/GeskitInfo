@@ -27,3 +27,8 @@
 - **E20 Rede Wi-Fi Direct**: [`WifiDirectScreen.kt`](file:///C:/AndroidSDK/GeskitInfo/app/src/main/java/ao/co/isptec/aplm/geskitinfo/presentation/request/transfer/WifiDirectScreen.kt) (status P2P-DTI, ligar a dispositivos próximos e varrimento).
 - **E21 Código de repasse (passante)**: [`TransferCodeScreen.kt`](file:///C:/AndroidSDK/GeskitInfo/app/src/main/java/ao/co/isptec/aplm/geskitinfo/presentation/request/transfer/TransferCodeScreen.kt) (exibição de QR "A aguardar recebedor" com modal de cancelamento).
 - **E22 Validar repasse (recebedor)**: [`ValidateTransferScreen.kt`](file:///C:/AndroidSDK/GeskitInfo/app/src/main/java/ao/co/isptec/aplm/geskitinfo/presentation/request/transfer/ValidateTransferScreen.kt) (cartões do passante/local, lista de conferência por checklist e confirmação/cancelamento).
+
+## 5. Fluxo F-Ajuda: Retransmissão — Concluído
+- **E23 Pedir ajuda**: [`RequestHelpScreen.kt`](file:///C:/AndroidSDK/GeskitInfo/app/src/main/java/ao/co/isptec/aplm/geskitinfo/presentation/request/help/RequestHelpScreen.kt) (resumo do pedido, aviso de responsabilidade mantida e campo de email do ajudador).
+- **E33 Pedido de ajuda código / QR**: [`HelpRequestCodeScreen.kt`](file:///C:/AndroidSDK/GeskitInfo/app/src/main/java/ao/co/isptec/aplm/geskitinfo/presentation/request/help/HelpRequestCodeScreen.kt) (cartão bento amarelo com QR "A aguardar aceitação", dados do responsável/convidado e modal de cancelamento).
+- **E24 Pedidos que ajudo**: [`SharedRequestsScreen.kt`](file:///C:/AndroidSDK/GeskitInfo/app/src/main/java/ao/co/isptec/aplm/geskitinfo/presentation/request/help/SharedRequestsScreen.kt) (mosaico bento primário para ler código de ajuda e lista de pedidos assistidos).

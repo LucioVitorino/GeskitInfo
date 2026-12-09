@@ -15,7 +15,7 @@ object HomeRoutes {
     // Alertas
     const val ALERTS = "alerts"
 
-    // Levantamento & Fluxo F3a / F3b / F5
+    // Levantamento & Fluxo F3a / F3b / F5 / F-Ajuda
     const val PICKUP = "pickup"
     const val PICKUP_BY_CODE = "pickup_by_code"
     const val PICKUP_BY_QR = "pickup_by_qr"
@@ -34,6 +34,8 @@ object HomeRoutes {
     const val WIFI_DIRECT = "wifi_direct"
     const val TRANSFER_CODE = "transfer_code/{code}"
     const val VALIDATE_TRANSFER = "validate_transfer/{code}"
+    const val REQUEST_HELP = "request_help/{code}"
+    const val HELP_REQUEST_CODE = "help_request_code/{code}"
 
     // Ferramentas exclusivas do Técnico
     const val TECHNICIAN_EQUIPMENT = "technician_equipment"

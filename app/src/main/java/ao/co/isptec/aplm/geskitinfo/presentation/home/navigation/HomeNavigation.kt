@@ -25,6 +25,9 @@ import ao.co.isptec.aplm.geskitinfo.presentation.request.compose.ComposeRequestS
 import ao.co.isptec.aplm.geskitinfo.presentation.request.confirm.PickupConfirmedRequesterScreen
 import ao.co.isptec.aplm.geskitinfo.presentation.request.detail.RequestDetailScreen
 import ao.co.isptec.aplm.geskitinfo.presentation.request.equipment.EquipmentDetailScreen
+import ao.co.isptec.aplm.geskitinfo.presentation.request.help.HelpRequestCodeScreen
+import ao.co.isptec.aplm.geskitinfo.presentation.request.help.RequestHelpScreen
+import ao.co.isptec.aplm.geskitinfo.presentation.request.help.SharedRequestsScreen
 import ao.co.isptec.aplm.geskitinfo.presentation.request.issue.ReportIssueScreen
 import ao.co.isptec.aplm.geskitinfo.presentation.request.list.RequestListScreen
 import ao.co.isptec.aplm.geskitinfo.presentation.request.receipt.PickupReceiptTechnicianScreen
@@ -119,7 +122,12 @@ fun HomeNavigation(
             }
 
             composable(HomeRoutes.SHARED_REQUESTS) {
-                PlaceholderScreen(title = "Pedidos que ajudo")
+                SharedRequestsScreen(
+                    onRequestClick = { req ->
+                        navController.navigate("request_detail/${req.code}")
+                    },
+                    onNavigateToScanQr = { navController.navigate(HomeRoutes.SCAN_CODE) }
+                )
             }
 
             composable(HomeRoutes.ALERTS) {
@@ -204,7 +212,9 @@ fun HomeNavigation(
                     onTransferRequest = {
                         navController.navigate("transfer_mode/$code")
                     },
-                    onRequestHelp = { },
+                    onRequestHelp = {
+                        navController.navigate("request_help/$code")
+                    },
                     onViewHistory = { },
                     onEquipmentClick = { navController.navigate(HomeRoutes.EQUIPMENT_DETAIL) },
                     onNavigateToScanQr = { navController.navigate(HomeRoutes.SCAN_CODE) }
@@ -306,6 +316,26 @@ fun HomeNavigation(
                         navController.navigate("request_detail/$code")
                     },
                     onCancelTransfer = { navController.popBackStack() },
+                    onNavigateToScanQr = { navController.navigate(HomeRoutes.SCAN_CODE) }
+                )
+            }
+
+            // --- FLUXO F-Ajuda: Retransmissão ---
+            composable(HomeRoutes.REQUEST_HELP) { backStackEntry ->
+                val code = backStackEntry.arguments?.getString("code") ?: "GKI-2026-0042"
+                RequestHelpScreen(
+                    onGenerateHelpCode = { helperEmail ->
+                        navController.navigate("help_request_code/$code")
+                    },
+                    onNavigateBack = { navController.popBackStack() }
+                )
+            }
+
+            composable(HomeRoutes.HELP_REQUEST_CODE) { backStackEntry ->
+                val code = backStackEntry.arguments?.getString("code") ?: "GKI-2026-0042"
+                HelpRequestCodeScreen(
+                    requestCode = code,
+                    onCancelHelp = { navController.popBackStack() },
                     onNavigateToScanQr = { navController.navigate(HomeRoutes.SCAN_CODE) }
                 )
             }
