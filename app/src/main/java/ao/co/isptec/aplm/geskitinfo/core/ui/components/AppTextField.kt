@@ -30,13 +30,18 @@ fun AppTextField(
         singleLine = singleLine,
         isError = isError,
         shape = RoundedCornerShape(16.dp),
-        textStyle = MaterialTheme.typography.bodyLarge,
+
+        textStyle = MaterialTheme.typography.bodyLarge.copy(
+            color = MaterialTheme.colorScheme.onSurface
+        ),
+
         label = {
             Text(
                 text = label,
                 style = MaterialTheme.typography.bodyMedium
             )
         },
+
         placeholder = {
             if (placeholder.isNotEmpty()) {
                 Text(
@@ -45,6 +50,7 @@ fun AppTextField(
                 )
             }
         },
+
         supportingText = {
             supportingText?.let {
                 Text(
@@ -53,11 +59,25 @@ fun AppTextField(
                 )
             }
         },
+
         colors = OutlinedTextFieldDefaults.colors(
+            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+            unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+            disabledTextColor = MaterialTheme.colorScheme.onSurface.copy(
+                alpha = 0.5f
+            ),
+
+            focusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            unfocusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant,
+
             focusedBorderColor = MaterialTheme.colorScheme.primary,
             unfocusedBorderColor = MaterialTheme.colorScheme.outline,
             focusedLabelColor = MaterialTheme.colorScheme.primary,
+            unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+
             cursorColor = MaterialTheme.colorScheme.primary,
+
+            errorTextColor = MaterialTheme.colorScheme.error,
             errorBorderColor = MaterialTheme.colorScheme.error,
             errorLabelColor = MaterialTheme.colorScheme.error
         )
