@@ -42,10 +42,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ao.co.isptec.aplm.geskitinfo.presentation.auth.components.PasswordField
 import ao.co.isptec.aplm.geskitinfo.ui.theme.SignalYellow
+import ao.co.isptec.aplm.geskitinfo.domain.model.UserRole
+import ao.co.isptec.aplm.geskitinfo.domain.model.UserSession
 
 @Composable
 fun LoginScreen(
-    onNavigateToRegister: () -> Unit
+    onNavigateToRegister: () -> Unit,
+    onLoginSuccess: (UserSession) -> Unit
 ) {
     var email by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
@@ -225,15 +228,36 @@ fun LoginScreen(
                     Button(
                         onClick = {
                             attemptedLogin = true
+
                             feedback = when {
-                                !validEmail ->
+                                !validEmail -> {
                                     "Verifique o email institucional."
+                                }
 
-                                password.isBlank() ->
+                                password.isBlank() -> {
                                     "Introduza a sua palavra-passe."
+                                }
 
-                                else ->
-                                    "Dados validados"
+                                else -> {
+                                    val normalizedEmail = email.trim()
+
+                                    val userName = normalizedEmail
+                                        .substringBefore("@")
+                                        .replace(".", " ")
+                                        .replaceFirstChar { it.uppercase() }
+
+                                    val session = UserSession(
+                                        userId = normalizedEmail,
+                                        name = userName,
+                                        email = normalizedEmail,
+                                        department = "Não definido",
+                                        role = UserRole.TECHNICIAN
+                                    )
+
+                                    onLoginSuccess(session)
+
+                                    ""
+                                }
                             }
                         },
                         modifier = Modifier
