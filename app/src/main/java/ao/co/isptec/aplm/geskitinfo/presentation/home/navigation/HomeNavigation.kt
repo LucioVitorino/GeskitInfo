@@ -1,4 +1,3 @@
-
 package ao.co.isptec.aplm.geskitinfo.presentation.home.navigation
 
 import androidx.compose.foundation.layout.Box
@@ -21,6 +20,22 @@ import ao.co.isptec.aplm.geskitinfo.core.ui.components.BottomNavigationBar
 import ao.co.isptec.aplm.geskitinfo.domain.model.UserRole
 import ao.co.isptec.aplm.geskitinfo.domain.model.UserSession
 import ao.co.isptec.aplm.geskitinfo.presentation.home.dashboard.DashboardScreen
+import ao.co.isptec.aplm.geskitinfo.presentation.request.code.RequestCodeScreen
+import ao.co.isptec.aplm.geskitinfo.presentation.request.compose.ComposeRequestScreen
+import ao.co.isptec.aplm.geskitinfo.presentation.request.confirm.PickupConfirmedRequesterScreen
+import ao.co.isptec.aplm.geskitinfo.presentation.request.detail.RequestDetailScreen
+import ao.co.isptec.aplm.geskitinfo.presentation.request.equipment.EquipmentDetailScreen
+import ao.co.isptec.aplm.geskitinfo.presentation.request.issue.ReportIssueScreen
+import ao.co.isptec.aplm.geskitinfo.presentation.request.list.RequestListScreen
+import ao.co.isptec.aplm.geskitinfo.presentation.request.receipt.PickupReceiptTechnicianScreen
+import ao.co.isptec.aplm.geskitinfo.presentation.request.receive.ReceiveReturnScreen
+import ao.co.isptec.aplm.geskitinfo.presentation.request.receive.ReturnReceiptSuccessScreen
+import ao.co.isptec.aplm.geskitinfo.presentation.request.return_qr.ReturnQrScreen
+import ao.co.isptec.aplm.geskitinfo.presentation.request.scan.ScanCodeScreen
+import ao.co.isptec.aplm.geskitinfo.presentation.request.transfer.TransferCodeScreen
+import ao.co.isptec.aplm.geskitinfo.presentation.request.transfer.TransferModeScreen
+import ao.co.isptec.aplm.geskitinfo.presentation.request.transfer.ValidateTransferScreen
+import ao.co.isptec.aplm.geskitinfo.presentation.request.transfer.WifiDirectScreen
 
 @Composable
 fun HomeNavigation(
@@ -34,7 +49,8 @@ fun HomeNavigation(
         HomeRoutes.TECHNICIAN_EQUIPMENT,
         HomeRoutes.TECHNICIAN_REQUESTS,
         HomeRoutes.TECHNICIAN_LOCATIONS,
-        HomeRoutes.TECHNICIAN_REPORTS
+        HomeRoutes.TECHNICIAN_REPORTS,
+        HomeRoutes.COMPOSE_REQUEST
     )
 
     val onNavigate: (String) -> Unit = { route ->
@@ -86,7 +102,12 @@ fun HomeNavigation(
             }
 
             composable(HomeRoutes.REQUESTS) {
-                PlaceholderScreen(title = "Lista de pedidos")
+                RequestListScreen(
+                    onRequestClick = { req ->
+                        navController.navigate("request_detail/${req.code}")
+                    },
+                    onNavigateToScanQr = { navController.navigate(HomeRoutes.SCAN_CODE) }
+                )
             }
 
             composable(HomeRoutes.LOCATIONS) {
@@ -110,11 +131,183 @@ fun HomeNavigation(
             }
 
             composable(HomeRoutes.PICKUP_BY_CODE) {
-                PlaceholderScreen(title = "Levantar por código")
+                navController.navigate(HomeRoutes.SCAN_CODE)
             }
 
             composable(HomeRoutes.PICKUP_BY_QR) {
-                PlaceholderScreen(title = "Levantar por QR Code")
+                navController.navigate(HomeRoutes.SCAN_CODE)
+            }
+
+            // --- FLUXO F3a: Empréstimo em duas fases ---
+            composable(HomeRoutes.COMPOSE_REQUEST) {
+                ComposeRequestScreen(
+                    onNavigateToScanQr = { navController.navigate(HomeRoutes.SCAN_CODE) },
+                    onGenerateCode = { items ->
+                        navController.navigate("request_code/GKI-2026-0042")
+                    },
+                    onNavigateBack = { navController.popBackStack() }
+                )
+            }
+
+            composable(HomeRoutes.EQUIPMENT_DETAIL) {
+                EquipmentDetailScreen(
+                    onReportIssue = { navController.navigate("report_issue") },
+                    onNavigateBack = { navController.popBackStack() }
+                )
+            }
+
+            composable(HomeRoutes.REPORT_ISSUE) {
+                ReportIssueScreen(
+                    onSubmitIssue = { _, _ -> navController.popBackStack() },
+                    onNavigateBack = { navController.popBackStack() }
+                )
+            }
+
+            composable(HomeRoutes.REQUEST_CODE) { backStackEntry ->
+                val code = backStackEntry.arguments?.getString("code") ?: "GKI-2026-0042"
+                RequestCodeScreen(
+                    requestCode = code,
+                    onAddMore = { navController.popBackStack() },
+                    onPickupSelf = { navController.navigate("request_detail/$code") },
+                    onCancelRequest = { navController.navigate(HomeRoutes.DASHBOARD) },
+                    onNavigateToScanQr = { navController.navigate(HomeRoutes.SCAN_CODE) }
+                )
+            }
+
+            composable(HomeRoutes.SCAN_CODE) {
+                ScanCodeScreen(
+                    onCodeValidated = { code ->
+                        navController.navigate("request_detail/$code")
+                    },
+                    onNavigateBack = { navController.popBackStack() }
+                )
+            }
+
+            composable(HomeRoutes.REQUEST_DETAIL) { backStackEntry ->
+                val code = backStackEntry.arguments?.getString("code") ?: "GKI-2026-0042"
+                RequestDetailScreen(
+                    isTechnician = userSession.role == UserRole.TECHNICIAN,
+                    onConfirmPickup = {
+                        if (userSession.role == UserRole.TECHNICIAN) {
+                            navController.navigate("pickup_receipt_technician/$code")
+                        } else {
+                            navController.navigate("pickup_confirmed/$code")
+                        }
+                    },
+                    onReturnRequest = {
+                        if (userSession.role == UserRole.TECHNICIAN) {
+                            navController.navigate("receive_return/$code")
+                        } else {
+                            navController.navigate("return_qr/$code")
+                        }
+                    },
+                    onTransferRequest = {
+                        navController.navigate("transfer_mode/$code")
+                    },
+                    onRequestHelp = { },
+                    onViewHistory = { },
+                    onEquipmentClick = { navController.navigate(HomeRoutes.EQUIPMENT_DETAIL) },
+                    onNavigateToScanQr = { navController.navigate(HomeRoutes.SCAN_CODE) }
+                )
+            }
+
+            composable(HomeRoutes.PICKUP_CONFIRMED) { backStackEntry ->
+                val code = backStackEntry.arguments?.getString("code") ?: "GKI-2026-0042"
+                PickupConfirmedRequesterScreen(
+                    requestCode = code,
+                    onViewDetail = { navController.navigate("request_detail/$code") },
+                    onFinish = {
+                        navController.navigate(HomeRoutes.DASHBOARD) {
+                            popUpTo(HomeRoutes.DASHBOARD) { inclusive = true }
+                        }
+                    }
+                )
+            }
+
+            composable(HomeRoutes.PICKUP_RECEIPT_TECHNICIAN) { backStackEntry ->
+                val code = backStackEntry.arguments?.getString("code") ?: "GKI-2026-0042"
+                PickupReceiptTechnicianScreen(
+                    requestCode = code,
+                    onViewDetail = { navController.navigate("request_detail/$code") },
+                    onNavigateHome = {
+                        navController.navigate(HomeRoutes.DASHBOARD) {
+                            popUpTo(HomeRoutes.DASHBOARD) { inclusive = true }
+                        }
+                    },
+                    onNavigateToScanQr = { navController.navigate(HomeRoutes.SCAN_CODE) }
+                )
+            }
+
+            // --- FLUXO F3b: Devolução presencial ---
+            composable(HomeRoutes.RETURN_QR) { backStackEntry ->
+                val code = backStackEntry.arguments?.getString("code") ?: "GKI-2026-0042"
+                ReturnQrScreen(
+                    requestCode = code,
+                    onNavigateToScanQr = { navController.navigate(HomeRoutes.SCAN_CODE) }
+                )
+            }
+
+            composable(HomeRoutes.RECEIVE_RETURN) { backStackEntry ->
+                val code = backStackEntry.arguments?.getString("code") ?: "GKI-2026-0042"
+                ReceiveReturnScreen(
+                    onConfirmReceipt = {
+                        navController.navigate("return_receipt_success/$code")
+                    },
+                    onReportEquipmentIssue = { _, _ -> },
+                    onNavigateToScanQr = { navController.navigate(HomeRoutes.SCAN_CODE) }
+                )
+            }
+
+            composable(HomeRoutes.RETURN_RECEIPT_SUCCESS) { backStackEntry ->
+                val code = backStackEntry.arguments?.getString("code") ?: "GKI-2026-0042"
+                ReturnReceiptSuccessScreen(
+                    requestCode = code,
+                    onViewDetail = { navController.navigate("request_detail/$code") },
+                    onNavigateHome = {
+                        navController.navigate(HomeRoutes.DASHBOARD) {
+                            popUpTo(HomeRoutes.DASHBOARD) { inclusive = true }
+                        }
+                    }
+                )
+            }
+
+            // --- FLUXO F5: Repasse ---
+            composable(HomeRoutes.TRANSFER_MODE) { backStackEntry ->
+                val code = backStackEntry.arguments?.getString("code") ?: "GKI-2026-0042"
+                TransferModeScreen(
+                    requestCode = code,
+                    onSelectOnline = { navController.navigate("transfer_code/$code") },
+                    onSelectOffline = { navController.navigate(HomeRoutes.WIFI_DIRECT) },
+                    onNavigateBack = { navController.popBackStack() },
+                    onNavigateToScanQr = { navController.navigate(HomeRoutes.SCAN_CODE) }
+                )
+            }
+
+            composable(HomeRoutes.WIFI_DIRECT) {
+                WifiDirectScreen(
+                    onContinue = { navController.navigate("transfer_code/GKI-2026-0042") },
+                    onNavigateBack = { navController.popBackStack() }
+                )
+            }
+
+            composable(HomeRoutes.TRANSFER_CODE) { backStackEntry ->
+                val code = backStackEntry.arguments?.getString("code") ?: "GKI-2026-0042"
+                TransferCodeScreen(
+                    requestCode = code,
+                    onCancelTransfer = { navController.popBackStack() },
+                    onNavigateToScanQr = { navController.navigate(HomeRoutes.SCAN_CODE) }
+                )
+            }
+
+            composable(HomeRoutes.VALIDATE_TRANSFER) { backStackEntry ->
+                val code = backStackEntry.arguments?.getString("code") ?: "GKI-2026-0042"
+                ValidateTransferScreen(
+                    onConfirmTransfer = {
+                        navController.navigate("request_detail/$code")
+                    },
+                    onCancelTransfer = { navController.popBackStack() },
+                    onNavigateToScanQr = { navController.navigate(HomeRoutes.SCAN_CODE) }
+                )
             }
 
             // Destinos exclusivos do Técnico.
