@@ -13,12 +13,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.LaptopMac
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
@@ -31,7 +32,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -77,9 +77,9 @@ fun ReportIssueScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        imageVector = Icons.Default.ArrowBack,
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = "Voltar",
-                        tint = Color(0xFF1C1B17)
+                        tint = MaterialTheme.colorScheme.onSurface
                     )
                 }
                 Text(
@@ -87,11 +87,11 @@ fun ReportIssueScreen(
                     fontFamily = BricolageGrotesque,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.ExtraBold,
-                    color = Color(0xFF1C1B17)
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
         },
-        containerColor = Color(0xFFFBFBF8)
+        containerColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -106,7 +106,7 @@ fun ReportIssueScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(16.dp))
-                        .background(Color(0xFFF1F0EB))
+                        .background(MaterialTheme.colorScheme.surface)
                         .padding(16.dp)
                 ) {
                     Row(
@@ -122,13 +122,13 @@ fun ReportIssueScreen(
                                 modifier = Modifier
                                     .size(44.dp)
                                     .clip(RoundedCornerShape(12.dp))
-                                    .background(Color(0xFFE6E5DE)),
+                                    .background(MaterialTheme.colorScheme.surfaceVariant),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.LaptopMac,
                                     contentDescription = null,
-                                    tint = Color(0xFF1C1B17)
+                                    tint = MaterialTheme.colorScheme.onSurface
                                 )
                             }
 
@@ -137,14 +137,14 @@ fun ReportIssueScreen(
                                     text = "Equipamento associado",
                                     fontFamily = BricolageGrotesque,
                                     fontSize = 12.sp,
-                                    color = Color(0xFF5E5C54)
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Text(
                                     text = equipment.name,
                                     fontFamily = BricolageGrotesque,
                                     fontSize = 17.sp,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = Color(0xFF1C1B17)
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                             }
                         }
@@ -152,14 +152,14 @@ fun ReportIssueScreen(
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(8.dp))
-                                .background(Color(0xFFE6E5DE))
+                                .background(MaterialTheme.colorScheme.surfaceVariant)
                                 .padding(horizontal = 10.dp, vertical = 4.dp)
                         ) {
                             Text(
                                 text = equipment.code,
                                 fontFamily = MartianMono,
                                 fontSize = 14.sp,
-                                color = Color(0xFF1C1B17)
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                         }
                     }
@@ -173,14 +173,14 @@ fun ReportIssueScreen(
                             fontFamily = BricolageGrotesque,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = Color(0xFF1C1B17)
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             text = "*",
                             fontFamily = BricolageGrotesque,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = Color(0xFFC93A1E)
+                            color = MaterialTheme.colorScheme.error
                         )
                     }
 
@@ -190,7 +190,7 @@ fun ReportIssueScreen(
                                 .fillMaxWidth()
                                 .height(52.dp)
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(Color.White)
+                                .background(MaterialTheme.colorScheme.background)
                                 .clickable { dropdownExpanded = true }
                                 .padding(horizontal = 16.dp),
                             contentAlignment = Alignment.CenterStart
@@ -204,12 +204,12 @@ fun ReportIssueScreen(
                                     text = selectedType,
                                     fontFamily = BricolageGrotesque,
                                     fontSize = 16.sp,
-                                    color = Color(0xFF1C1B17)
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Icon(
                                     imageVector = Icons.Default.ExpandMore,
                                     contentDescription = "Expandir",
-                                    tint = Color(0xFF1C1B17)
+                                    tint = MaterialTheme.colorScheme.onSurface
                                 )
                             }
                         }
@@ -245,7 +245,7 @@ fun ReportIssueScreen(
                         fontFamily = BricolageGrotesque,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = Color(0xFF1C1B17)
+                        color = MaterialTheme.colorScheme.onSurface
                     )
 
                     OutlinedTextField(
@@ -261,14 +261,14 @@ fun ReportIssueScreen(
                                 text = "Descreva o problema observado...",
                                 fontFamily = BricolageGrotesque,
                                 fontSize = 16.sp,
-                                color = Color(0xFF5E5C54)
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         },
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedContainerColor = Color.White,
-                            unfocusedContainerColor = Color.White,
-                            focusedBorderColor = Color(0xFF1C1B17),
-                            unfocusedBorderColor = Color(0xFF1C1B17)
+                            focusedContainerColor = MaterialTheme.colorScheme.background,
+                            unfocusedContainerColor = MaterialTheme.colorScheme.background,
+                            focusedBorderColor = MaterialTheme.colorScheme.onSurface,
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outline
                         ),
                         shape = RoundedCornerShape(12.dp)
                     )
@@ -281,7 +281,7 @@ fun ReportIssueScreen(
                             text = "${description.length} / $maxChars",
                             fontFamily = MartianMono,
                             fontSize = 14.sp,
-                            color = Color(0xFF5E5C54)
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }

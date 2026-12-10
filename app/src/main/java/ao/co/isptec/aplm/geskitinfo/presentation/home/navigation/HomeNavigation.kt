@@ -19,7 +19,12 @@ import androidx.navigation.compose.rememberNavController
 import ao.co.isptec.aplm.geskitinfo.core.ui.components.BottomNavigationBar
 import ao.co.isptec.aplm.geskitinfo.domain.model.UserRole
 import ao.co.isptec.aplm.geskitinfo.domain.model.UserSession
+import ao.co.isptec.aplm.geskitinfo.presentation.account.AlertsScreen
+import ao.co.isptec.aplm.geskitinfo.presentation.account.ProfileScreen
 import ao.co.isptec.aplm.geskitinfo.presentation.home.dashboard.DashboardScreen
+import ao.co.isptec.aplm.geskitinfo.presentation.location.create.CreateLocationScreen
+import ao.co.isptec.aplm.geskitinfo.presentation.location.detail.LocationDetailScreen
+import ao.co.isptec.aplm.geskitinfo.presentation.location.list.LocationListScreen
 import ao.co.isptec.aplm.geskitinfo.presentation.request.code.RequestCodeScreen
 import ao.co.isptec.aplm.geskitinfo.presentation.request.compose.ComposeRequestScreen
 import ao.co.isptec.aplm.geskitinfo.presentation.request.confirm.PickupConfirmedRequesterScreen
@@ -28,6 +33,7 @@ import ao.co.isptec.aplm.geskitinfo.presentation.request.equipment.EquipmentDeta
 import ao.co.isptec.aplm.geskitinfo.presentation.request.help.HelpRequestCodeScreen
 import ao.co.isptec.aplm.geskitinfo.presentation.request.help.RequestHelpScreen
 import ao.co.isptec.aplm.geskitinfo.presentation.request.help.SharedRequestsScreen
+import ao.co.isptec.aplm.geskitinfo.presentation.request.history.EventHistoryScreen
 import ao.co.isptec.aplm.geskitinfo.presentation.request.issue.ReportIssueScreen
 import ao.co.isptec.aplm.geskitinfo.presentation.request.list.RequestListScreen
 import ao.co.isptec.aplm.geskitinfo.presentation.request.receipt.PickupReceiptTechnicianScreen
@@ -114,11 +120,28 @@ fun HomeNavigation(
             }
 
             composable(HomeRoutes.LOCATIONS) {
-                PlaceholderScreen(title = "Locais")
+                LocationListScreen(
+                    onLocationClick = { loc ->
+                        navController.navigate("location_detail/${loc.id}")
+                    },
+                    onCreateLocation = {
+                        navController.navigate(HomeRoutes.CREATE_LOCATION)
+                    },
+                    onNavigateToScanQr = { navController.navigate(HomeRoutes.SCAN_CODE) }
+                )
             }
 
             composable(HomeRoutes.ACCOUNT) {
-                PlaceholderScreen(title = "Conta")
+                ProfileScreen(
+                    userSession = userSession,
+                    onNavigateToAlerts = { navController.navigate(HomeRoutes.ALERTS) },
+                    onLogout = {
+                        navController.navigate(HomeRoutes.DASHBOARD) {
+                            popUpTo(0) { inclusive = true }
+                        }
+                    },
+                    onNavigateToScanQr = { navController.navigate(HomeRoutes.SCAN_CODE) }
+                )
             }
 
             composable(HomeRoutes.SHARED_REQUESTS) {
@@ -131,7 +154,12 @@ fun HomeNavigation(
             }
 
             composable(HomeRoutes.ALERTS) {
-                PlaceholderScreen(title = "Alertas")
+                AlertsScreen(
+                    onRequestClick = { code ->
+                        navController.navigate("request_detail/$code")
+                    },
+                    onNavigateBack = { navController.popBackStack() }
+                )
             }
 
             composable(HomeRoutes.PICKUP) {
@@ -215,9 +243,17 @@ fun HomeNavigation(
                     onRequestHelp = {
                         navController.navigate("request_help/$code")
                     },
-                    onViewHistory = { },
+                    onViewHistory = {
+                        navController.navigate("event_history/$code")
+                    },
                     onEquipmentClick = { navController.navigate(HomeRoutes.EQUIPMENT_DETAIL) },
                     onNavigateToScanQr = { navController.navigate(HomeRoutes.SCAN_CODE) }
+                )
+            }
+
+            composable(HomeRoutes.EVENT_HISTORY) {
+                EventHistoryScreen(
+                    onNavigateBack = { navController.popBackStack() }
                 )
             }
 
@@ -337,6 +373,21 @@ fun HomeNavigation(
                     requestCode = code,
                     onCancelHelp = { navController.popBackStack() },
                     onNavigateToScanQr = { navController.navigate(HomeRoutes.SCAN_CODE) }
+                )
+            }
+
+            // --- FLUXO F8: Gestão de Locais ---
+            composable(HomeRoutes.LOCATION_DETAIL) {
+                LocationDetailScreen(
+                    onDeleteLocation = { navController.popBackStack() },
+                    onNavigateBack = { navController.popBackStack() }
+                )
+            }
+
+            composable(HomeRoutes.CREATE_LOCATION) {
+                CreateLocationScreen(
+                    onSaveLocation = { navController.popBackStack() },
+                    onNavigateBack = { navController.popBackStack() }
                 )
             }
 

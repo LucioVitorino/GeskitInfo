@@ -7,13 +7,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -21,7 +19,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Devices
 import androidx.compose.material.icons.filled.QrCodeScanner
@@ -103,14 +100,14 @@ fun ComposeRequestScreen(
                         modifier = Modifier
                             .size(44.dp)
                             .clip(RoundedCornerShape(12.dp))
-                            .background(Color(0xFFF1F0EB))
+                            .background(MaterialTheme.colorScheme.surface)
                             .clickable { onNavigateBack() },
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Default.Devices,
                             contentDescription = "GesKitInfo",
-                            tint = Color(0xFF1C1B17)
+                            tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
                     Text(
@@ -118,7 +115,7 @@ fun ComposeRequestScreen(
                         fontFamily = BricolageGrotesque,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.ExtraBold,
-                        color = Color(0xFF1C1B17)
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 }
 
@@ -126,19 +123,19 @@ fun ComposeRequestScreen(
                     modifier = Modifier
                         .size(44.dp)
                         .clip(RoundedCornerShape(12.dp))
-                        .background(Color(0xFFF1F0EB))
+                        .background(MaterialTheme.colorScheme.surface)
                         .clickable { onNavigateToScanQr() },
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Default.QrCodeScanner,
                         contentDescription = "Ler código QR",
-                        tint = Color(0xFF1C1B17)
+                        tint = MaterialTheme.colorScheme.onSurface
                     )
                 }
             }
         },
-        containerColor = Color(0xFFFBFBF8)
+        containerColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -152,7 +149,7 @@ fun ComposeRequestScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Color(0xFFF1F0EB))
+                    .background(MaterialTheme.colorScheme.surface)
                     .padding(16.dp)
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -166,14 +163,14 @@ fun ComposeRequestScreen(
                             fontFamily = BricolageGrotesque,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = Color(0xFF5E5C54)
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
 
                         Box(
                             modifier = Modifier
                                 .clip(CircleShape)
-                                .background(Color(0xFFFBEFB3))
-                                .border(1.dp, Color(0xFFF5C518), CircleShape)
+                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.2f))
+                                .border(1.dp, MaterialTheme.colorScheme.primary, CircleShape)
                                 .padding(horizontal = 12.dp, vertical = 4.dp)
                         ) {
                             Text(
@@ -181,7 +178,7 @@ fun ComposeRequestScreen(
                                 fontFamily = BricolageGrotesque,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = Color(0xFF1C1B17)
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                         }
                     }
@@ -191,7 +188,7 @@ fun ComposeRequestScreen(
                         fontFamily = BricolageGrotesque,
                         fontSize = 17.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = Color(0xFF1C1B17)
+                        color = MaterialTheme.colorScheme.onSurface
                     )
 
                     Row(
@@ -213,20 +210,20 @@ fun ComposeRequestScreen(
                                     text = "Código do equipamento (ex: EQ-001)",
                                     fontFamily = BricolageGrotesque,
                                     fontSize = 14.sp,
-                                    color = Color(0xFF5E5C54)
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             },
                             textStyle = MaterialTheme.typography.bodyLarge.copy(
                                 fontFamily = MartianMono,
                                 fontSize = 14.sp,
-                                color = Color(0xFF1C1B17)
+                                color = MaterialTheme.colorScheme.onSurface
                             ),
                             shape = RoundedCornerShape(12.dp),
                             colors = OutlinedTextFieldDefaults.colors(
-                                focusedContainerColor = Color.White,
-                                unfocusedContainerColor = Color.White,
-                                focusedBorderColor = Color(0xFF1C1B17),
-                                unfocusedBorderColor = Color(0xFF1C1B17)
+                                focusedContainerColor = MaterialTheme.colorScheme.background,
+                                unfocusedContainerColor = MaterialTheme.colorScheme.background,
+                                focusedBorderColor = MaterialTheme.colorScheme.onSurface,
+                                unfocusedBorderColor = MaterialTheme.colorScheme.outline
                             ),
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
@@ -237,15 +234,15 @@ fun ComposeRequestScreen(
                             modifier = Modifier
                                 .size(52.dp)
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(Color(0xFFE6E5DE))
-                                .border(2.dp, Color(0xFF1C1B17), RoundedCornerShape(12.dp))
+                                .background(MaterialTheme.colorScheme.surfaceVariant)
+                                .border(2.dp, MaterialTheme.colorScheme.onSurface, RoundedCornerShape(12.dp))
                                 .clickable { onNavigateToScanQr() },
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector = Icons.Default.QrCodeScanner,
                                 contentDescription = "Abrir leitor QR",
-                                tint = Color(0xFF1C1B17)
+                                tint = MaterialTheme.colorScheme.onSurface
                             )
                         }
                     }
@@ -255,7 +252,7 @@ fun ComposeRequestScreen(
                             text = errorMessage!!,
                             fontFamily = BricolageGrotesque,
                             fontSize = 13.sp,
-                            color = Color(0xFFC93A1E)
+                            color = MaterialTheme.colorScheme.error
                         )
                     }
                 }
@@ -267,7 +264,7 @@ fun ComposeRequestScreen(
                     .fillMaxWidth()
                     .weight(1f)
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Color(0xFFF1F0EB))
+                    .background(MaterialTheme.colorScheme.surface)
                     .padding(16.dp)
             ) {
                 Column {
@@ -283,13 +280,13 @@ fun ComposeRequestScreen(
                             fontFamily = BricolageGrotesque,
                             fontSize = 17.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = Color(0xFF1C1B17)
+                            color = MaterialTheme.colorScheme.onSurface
                         )
 
                         Box(
                             modifier = Modifier
                                 .clip(CircleShape)
-                                .background(Color(0xFFE6E5DE))
+                                .background(MaterialTheme.colorScheme.surfaceVariant)
                                 .padding(horizontal = 10.dp, vertical = 2.dp)
                         ) {
                             Text(
@@ -297,7 +294,7 @@ fun ComposeRequestScreen(
                                 fontFamily = BricolageGrotesque,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = Color(0xFF1C1B17)
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                         }
                     }
@@ -319,13 +316,13 @@ fun ComposeRequestScreen(
                                         fontFamily = BricolageGrotesque,
                                         fontSize = 17.sp,
                                         fontWeight = FontWeight.SemiBold,
-                                        color = Color(0xFF1C1B17)
+                                        color = MaterialTheme.colorScheme.onSurface
                                     )
                                     Text(
                                         text = item.code,
                                         fontFamily = MartianMono,
                                         fontSize = 14.sp,
-                                        color = Color(0xFF5E5C54)
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
 
@@ -336,11 +333,11 @@ fun ComposeRequestScreen(
                                     Icon(
                                         imageVector = Icons.Default.Close,
                                         contentDescription = "Remover ${item.name}",
-                                        tint = Color(0xFF1C1B17)
+                                        tint = MaterialTheme.colorScheme.onSurface
                                     )
                                 }
                             }
-                            Divider(color = Color(0xFFDAD8CF))
+                            Divider(color = MaterialTheme.colorScheme.outline)
                         }
                     }
                 }

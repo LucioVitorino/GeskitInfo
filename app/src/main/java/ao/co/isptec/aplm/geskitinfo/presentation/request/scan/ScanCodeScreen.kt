@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,7 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.FlashlightOff
 import androidx.compose.material.icons.filled.FlashlightOn
 import androidx.compose.material.icons.filled.Info
@@ -83,14 +82,14 @@ fun ScanCodeScreen(
                         modifier = Modifier
                             .size(44.dp)
                             .clip(RoundedCornerShape(12.dp))
-                            .background(Color(0xFFF1F0EB))
+                            .background(MaterialTheme.colorScheme.surface)
                             .clickable { onNavigateBack() },
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            imageVector = Icons.Default.ArrowBack,
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Voltar",
-                            tint = Color(0xFF1C1B17)
+                            tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
                     Text(
@@ -98,14 +97,14 @@ fun ScanCodeScreen(
                         fontFamily = BricolageGrotesque,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.ExtraBold,
-                        color = Color(0xFF1C1B17)
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 }
 
                 Box(
                     modifier = Modifier
                         .clip(CircleShape)
-                        .background(Color(0xFFF1F0EB))
+                        .background(MaterialTheme.colorScheme.surfaceVariant)
                         .padding(horizontal = 12.dp, vertical = 4.dp)
                 ) {
                     Text(
@@ -113,12 +112,12 @@ fun ScanCodeScreen(
                         fontFamily = BricolageGrotesque,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = Color(0xFF5E5C54)
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
         },
-        containerColor = Color(0xFFFBFBF8)
+        containerColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -132,7 +131,7 @@ fun ScanCodeScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Color(0xFFF1F0EB))
+                    .background(MaterialTheme.colorScheme.surface)
                     .padding(16.dp)
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -148,7 +147,7 @@ fun ScanCodeScreen(
                         Box(
                             modifier = Modifier
                                 .size(180.dp)
-                                .border(3.dp, Color(0xFFF5C518), RoundedCornerShape(12.dp)),
+                                .border(3.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(12.dp)),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
@@ -165,7 +164,7 @@ fun ScanCodeScreen(
                                 .align(Alignment.BottomEnd)
                                 .padding(12.dp)
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(if (isFlashOn) Color(0xFFF5C518) else Color(0xFF1C1B17).copy(alpha = 0.8f))
+                                .background(if (isFlashOn) MaterialTheme.colorScheme.primary else Color(0xFF1C1B17).copy(alpha = 0.8f))
                                 .clickable { isFlashOn = !isFlashOn }
                                 .padding(horizontal = 14.dp, vertical = 8.dp)
                         ) {
@@ -176,7 +175,7 @@ fun ScanCodeScreen(
                                 Icon(
                                     imageVector = if (isFlashOn) Icons.Default.FlashlightOn else Icons.Default.FlashlightOff,
                                     contentDescription = "Lanterna",
-                                    tint = if (isFlashOn) Color(0xFF1C1B17) else Color.White,
+                                    tint = if (isFlashOn) MaterialTheme.colorScheme.onPrimary else Color.White,
                                     modifier = Modifier.size(20.dp)
                                 )
                                 Text(
@@ -184,7 +183,7 @@ fun ScanCodeScreen(
                                     fontFamily = BricolageGrotesque,
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = if (isFlashOn) Color(0xFF1C1B17) else Color.White
+                                    color = if (isFlashOn) MaterialTheme.colorScheme.onPrimary else Color.White
                                 )
                             }
                         }
@@ -197,14 +196,14 @@ fun ScanCodeScreen(
                         Icon(
                             imageVector = Icons.Default.Info,
                             contentDescription = null,
-                            tint = Color(0xFF5E5C54),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp)
                         )
                         Text(
                             text = "Suporta códigos de pedido, repasse ou ajuda",
                             fontFamily = BricolageGrotesque,
                             fontSize = 14.sp,
-                            color = Color(0xFF5E5C54)
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -215,7 +214,7 @@ fun ScanCodeScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Color(0xFFF1F0EB))
+                    .background(MaterialTheme.colorScheme.surface)
                     .padding(16.dp)
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -224,7 +223,7 @@ fun ScanCodeScreen(
                         fontFamily = BricolageGrotesque,
                         fontSize = 17.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = Color(0xFF1C1B17)
+                        color = MaterialTheme.colorScheme.onSurface
                     )
 
                     OutlinedTextField(
@@ -241,20 +240,20 @@ fun ScanCodeScreen(
                                 text = "GKI-2026-0042",
                                 fontFamily = MartianMono,
                                 fontSize = 14.sp,
-                                color = Color(0xFF5E5C54)
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         },
                         textStyle = MaterialTheme.typography.bodyLarge.copy(
                             fontFamily = MartianMono,
                             fontSize = 14.sp,
-                            color = Color(0xFF1C1B17)
+                            color = MaterialTheme.colorScheme.onSurface
                         ),
                         shape = RoundedCornerShape(12.dp),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedContainerColor = Color.White,
-                            unfocusedContainerColor = Color.White,
-                            focusedBorderColor = Color(0xFF1C1B17),
-                            unfocusedBorderColor = Color(0xFF1C1B17)
+                            focusedContainerColor = MaterialTheme.colorScheme.background,
+                            unfocusedContainerColor = MaterialTheme.colorScheme.background,
+                            focusedBorderColor = MaterialTheme.colorScheme.onSurface,
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outline
                         ),
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
@@ -266,7 +265,7 @@ fun ScanCodeScreen(
                             text = errorMessage!!,
                             fontFamily = BricolageGrotesque,
                             fontSize = 14.sp,
-                            color = Color(0xFFC93A1E)
+                            color = MaterialTheme.colorScheme.error
                         )
                     }
 
