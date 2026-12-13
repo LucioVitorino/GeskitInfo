@@ -251,7 +251,7 @@ fun LoginScreen(
                                         name = userName,
                                         email = normalizedEmail,
                                         department = "Não definido",
-                                        role = UserRole.TECHNICIAN
+                                        role = UserRole.REQUESTER
                                     )
 
                                     onLoginSuccess(session)

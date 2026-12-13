@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -16,8 +15,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ChevronRight
-import androidx.compose.material.icons.filled.AddLocationAlt
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Devices
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.QrCodeScanner
@@ -41,6 +39,8 @@ import ao.co.isptec.aplm.geskitinfo.domain.model.Location
 import ao.co.isptec.aplm.geskitinfo.domain.model.LocationType
 import ao.co.isptec.aplm.geskitinfo.ui.theme.BricolageGrotesque
 import ao.co.isptec.aplm.geskitinfo.ui.theme.MartianMono
+
+
 
 @Composable
 fun LocationListScreen(
@@ -280,7 +280,7 @@ fun LocationListScreen(
                                 }
 
                                 Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.ChevronRight,
+                                    imageVector = Icons.Filled.ChevronRight,
                                     contentDescription = null,
                                     tint = Color(0xFF5E5C54)
                                 )
