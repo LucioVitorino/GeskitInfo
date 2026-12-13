@@ -19,6 +19,7 @@ import androidx.compose.material.icons.filled.Devices
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -55,13 +56,13 @@ fun RequestCodeScreen(
                     modifier = Modifier
                         .size(44.dp)
                         .clip(RoundedCornerShape(12.dp))
-                        .background(Color(0xFFF1F0EB)),
+                        .background(MaterialTheme.colorScheme.surface),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Default.Devices,
                         contentDescription = "GesKitInfo",
-                        tint = Color(0xFF1C1B17)
+                        tint = MaterialTheme.colorScheme.onSurface
                     )
                 }
 
@@ -70,26 +71,26 @@ fun RequestCodeScreen(
                     fontFamily = BricolageGrotesque,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.ExtraBold,
-                    color = Color(0xFF1C1B17)
+                    color = MaterialTheme.colorScheme.onSurface
                 )
 
                 Box(
                     modifier = Modifier
                         .size(44.dp)
                         .clip(RoundedCornerShape(12.dp))
-                        .background(Color(0xFFF1F0EB))
+                        .background(MaterialTheme.colorScheme.surface)
                         .clickable { onNavigateToScanQr() },
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Default.QrCodeScanner,
                         contentDescription = "Ler código QR",
-                        tint = Color(0xFF1C1B17)
+                        tint = MaterialTheme.colorScheme.onSurface
                     )
                 }
             }
         },
-        containerColor = Color(0xFFFBFBF8)
+        containerColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -108,8 +109,8 @@ fun RequestCodeScreen(
                     Box(
                         modifier = Modifier
                             .clip(CircleShape)
-                            .background(Color(0xFFFBEFB3))
-                            .border(2.dp, Color(0xFFF5C518), CircleShape)
+                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.2f))
+                            .border(2.dp, MaterialTheme.colorScheme.primary, CircleShape)
                             .padding(horizontal = 14.dp, vertical = 6.dp)
                     ) {
                         Text(
@@ -117,7 +118,7 @@ fun RequestCodeScreen(
                             fontFamily = BricolageGrotesque,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = Color(0xFF1C1B17)
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                     }
 
@@ -125,7 +126,7 @@ fun RequestCodeScreen(
                         text = "Balcão DTI",
                         fontFamily = BricolageGrotesque,
                         fontSize = 14.sp,
-                        color = Color(0xFF5E5C54)
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
 
@@ -134,7 +135,7 @@ fun RequestCodeScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(20.dp))
-                        .background(Color(0xFFF5C518))
+                        .background(MaterialTheme.colorScheme.primary)
                         .padding(20.dp),
                     contentAlignment = Alignment.Center
                 ) {
@@ -142,7 +143,7 @@ fun RequestCodeScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
-                        // White Pure Container for QR
+                        // White Pure Container for QR Code readability
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(16.dp))
@@ -164,7 +165,7 @@ fun RequestCodeScreen(
                             fontFamily = MartianMono,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = Color(0xFF1C1B17)
+                            color = MaterialTheme.colorScheme.onPrimary
                         )
                     }
                 }
@@ -193,8 +194,8 @@ fun RequestCodeScreen(
                         .fillMaxWidth()
                         .height(52.dp),
                     shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFC93A1E)),
-                    border = androidx.compose.foundation.BorderStroke(2.dp, Color(0xFFC93A1E))
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                    border = androidx.compose.foundation.BorderStroke(2.dp, MaterialTheme.colorScheme.error)
                 ) {
                     Text(
                         text = "Cancelar pedido",

@@ -32,3 +32,20 @@
 - **E23 Pedir ajuda**: [`RequestHelpScreen.kt`](file:///C:/AndroidSDK/GeskitInfo/app/src/main/java/ao/co/isptec/aplm/geskitinfo/presentation/request/help/RequestHelpScreen.kt) (resumo do pedido, aviso de responsabilidade mantida e campo de email do ajudador).
 - **E33 Pedido de ajuda código / QR**: [`HelpRequestCodeScreen.kt`](file:///C:/AndroidSDK/GeskitInfo/app/src/main/java/ao/co/isptec/aplm/geskitinfo/presentation/request/help/HelpRequestCodeScreen.kt) (cartão bento amarelo com QR "A aguardar aceitação", dados do responsável/convidado e modal de cancelamento).
 - **E24 Pedidos que ajudo**: [`SharedRequestsScreen.kt`](file:///C:/AndroidSDK/GeskitInfo/app/src/main/java/ao/co/isptec/aplm/geskitinfo/presentation/request/help/SharedRequestsScreen.kt) (mosaico bento primário para ler código de ajuda e lista de pedidos assistidos).
+
+## 6. Fluxo F8: Gestão de Locais — Concluído
+- **E25 Lista de locais**: [`LocationListScreen.kt`](file:///C:/AndroidSDK/GeskitInfo/app/src/main/java/ao/co/isptec/aplm/geskitinfo/presentation/location/list/LocationListScreen.kt) (resumo de zonas registadas, lista bento de locais GPS/Wi-Fi e indicador DTI).
+- **E26 Detalhe do local**: [`LocationDetailScreen.kt`](file:///C:/AndroidSDK/GeskitInfo/app/src/main/java/ao/co/isptec/aplm/geskitinfo/presentation/location/detail/LocationDetailScreen.kt) (tag Local DTI, tipo de detecção, coordenadas/IDs, criador e acção de exclusão).
+- **E32 Confirmar exclusão de local**: [`DeleteLocationDialog.kt`](file:///C:/AndroidSDK/GeskitInfo/app/src/main/java/ao/co/isptec/aplm/geskitinfo/presentation/location/detail/components/DeleteLocationDialog.kt) (diálogo modal de confirmação de exclusão).
+- **E27 Novo local**: [`CreateLocationScreen.kt`](file:///C:/AndroidSDK/GeskitInfo/app/src/main/java/ao/co/isptec/aplm/geskitinfo/presentation/location/create/CreateLocationScreen.kt) (formulário bento com alternador GPS + raio vs Wi-Fi/Beacon IDs e switch para marcar como DTI).
+
+## 7. Conta, Alertas & Histórico — Concluído
+- **E28 Perfil / Conta**: [`ProfileScreen.kt`](file:///C:/AndroidSDK/GeskitInfo/app/src/main/java/ao/co/isptec/aplm/geskitinfo/presentation/account/ProfileScreen.kt) (cartão bento de utilizador, atalho para alertas e botão de terminar sessão).
+- **E29 Alertas e notificações**: [`AlertasScreen.kt`](file:///C:/AndroidSDK/GeskitInfo/app/src/main/java/ao/co/isptec/aplm/geskitinfo/presentation/account/AlertsScreen.kt) (alertas de devolução atrasada com badge email enviado, devoluções próximas e histórico).
+- **E15 Histórico de eventos**: [`EventHistoryScreen.kt`](file:///C:/AndroidSDK/GeskitInfo/app/src/main/java/ao/co/isptec/aplm/geskitinfo/presentation/request/history/EventHistoryScreen.kt) (linha do tempo cronológica imutável dos eventos do pedido).
+- **E31 Confirmação de cancelamento**: [`ConfirmCancelDialog.kt`](file:///C:/AndroidSDK/GeskitInfo/app/src/main/java/ao/co/isptec/aplm/geskitinfo/presentation/request/detail/components/ConfirmCancelDialog.kt) (diálogo modal de confirmação de cancelamento de operação).
+
+## 8. Padronização do Design System & Controlo dos Temas Claro e Escuro (Dark/Light Mode) — Concluído
+- **Controlo Dinâmico de Temas**: Substituição de cores estáticas por tokens reativos de `MaterialTheme.colorScheme` (`background`, `surface`, `surfaceVariant`, `onSurface`, `onSurfaceVariant`, `outline`, `primary`, `error`).
+- **Comportamento Reativo**: As superfícies alternam automaticamente entre `#FBFBF8`/`#F1F0EB`/`#E6E5DE` (Modo Claro) e `#171613`/`#23211C`/`#2D2A24` (Modo Escuro), com legibilidade perfeita e contraste AA.
+- **Badges de Estado (`StatusBadge.kt`)**: Suporte dinâmico ao `isSystemInDarkTheme()` para adaptar automaticamente fundos suaves e cores de texto em cada tema.

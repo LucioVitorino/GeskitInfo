@@ -1,36 +1,30 @@
 package ao.co.isptec.aplm.geskitinfo.presentation.request.equipment
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LaptopMac
-import androidx.compose.material.icons.filled.ReportProblem
 import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -72,9 +66,9 @@ fun EquipmentDetailScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            imageVector = Icons.Default.ArrowBack,
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Voltar",
-                            tint = Color(0xFF1C1B17)
+                            tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
                     Text(
@@ -82,12 +76,12 @@ fun EquipmentDetailScreen(
                         fontFamily = BricolageGrotesque,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.ExtraBold,
-                        color = Color(0xFF1C1B17)
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 }
             }
         },
-        containerColor = Color(0xFFFBFBF8)
+        containerColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -108,13 +102,13 @@ fun EquipmentDetailScreen(
                             text = equipment.code,
                             fontFamily = MartianMono,
                             fontSize = 14.sp,
-                            color = Color(0xFF5E5C54)
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
 
                         Box(
                             modifier = Modifier
                                 .clip(CircleShape)
-                                .background(Color(0xFFD3EBE8))
+                                .background(MaterialTheme.colorScheme.secondary.copy(alpha = 0.2f))
                                 .padding(horizontal = 12.dp, vertical = 4.dp)
                         ) {
                             Row(
@@ -125,14 +119,14 @@ fun EquipmentDetailScreen(
                                     modifier = Modifier
                                         .size(8.dp)
                                         .clip(CircleShape)
-                                        .background(Color(0xFF00504C))
+                                        .background(MaterialTheme.colorScheme.secondary)
                                 )
                                 Text(
                                     text = equipment.status,
                                     fontFamily = BricolageGrotesque,
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = Color(0xFF00504C)
+                                    color = MaterialTheme.colorScheme.secondary
                                 )
                             }
                         }
@@ -143,7 +137,7 @@ fun EquipmentDetailScreen(
                         fontFamily = BricolageGrotesque,
                         fontSize = 32.sp,
                         fontWeight = FontWeight.ExtraBold,
-                        color = Color(0xFF1C1B17)
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 }
 
@@ -158,7 +152,7 @@ fun EquipmentDetailScreen(
                             modifier = Modifier
                                 .weight(1f)
                                 .clip(RoundedCornerShape(16.dp))
-                                .background(Color(0xFFF1F0EB))
+                                .background(MaterialTheme.colorScheme.surface)
                                 .padding(16.dp)
                         ) {
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -171,12 +165,12 @@ fun EquipmentDetailScreen(
                                         text = "Tipo",
                                         fontFamily = BricolageGrotesque,
                                         fontSize = 12.sp,
-                                        color = Color(0xFF5E5C54)
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                     Icon(
                                         imageVector = Icons.Default.LaptopMac,
                                         contentDescription = null,
-                                        tint = Color(0xFF5E5C54),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.size(20.dp)
                                     )
                                 }
@@ -185,7 +179,7 @@ fun EquipmentDetailScreen(
                                     fontFamily = BricolageGrotesque,
                                     fontSize = 17.sp,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = Color(0xFF1C1B17)
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                             }
                         }
@@ -195,7 +189,7 @@ fun EquipmentDetailScreen(
                             modifier = Modifier
                                 .weight(1f)
                                 .clip(RoundedCornerShape(16.dp))
-                                .background(Color(0xFFE6E5DE))
+                                .background(MaterialTheme.colorScheme.surfaceVariant)
                                 .padding(16.dp)
                         ) {
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -208,12 +202,12 @@ fun EquipmentDetailScreen(
                                         text = "Estado observado",
                                         fontFamily = BricolageGrotesque,
                                         fontSize = 12.sp,
-                                        color = Color(0xFF5E5C54)
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                     Icon(
                                         imageVector = Icons.Default.Verified,
                                         contentDescription = null,
-                                        tint = Color(0xFF5E5C54),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.size(20.dp)
                                     )
                                 }
@@ -222,7 +216,7 @@ fun EquipmentDetailScreen(
                                     fontFamily = BricolageGrotesque,
                                     fontSize = 17.sp,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = Color(0xFF1C1B17)
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                             }
                         }
@@ -233,7 +227,7 @@ fun EquipmentDetailScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(16.dp))
-                            .background(Color(0xFFF1F0EB))
+                            .background(MaterialTheme.colorScheme.surface)
                             .padding(16.dp)
                     ) {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -246,12 +240,12 @@ fun EquipmentDetailScreen(
                                     text = "Descrição",
                                     fontFamily = BricolageGrotesque,
                                     fontSize = 12.sp,
-                                    color = Color(0xFF5E5C54)
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Icon(
                                     imageVector = Icons.Default.Info,
                                     contentDescription = null,
-                                    tint = Color(0xFF5E5C54),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(20.dp)
                                 )
                             }
@@ -259,7 +253,7 @@ fun EquipmentDetailScreen(
                                 text = equipment.description.ifEmpty { "Sem descrição adicional." },
                                 fontFamily = BricolageGrotesque,
                                 fontSize = 16.sp,
-                                color = Color(0xFF1C1B17)
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                         }
                     }

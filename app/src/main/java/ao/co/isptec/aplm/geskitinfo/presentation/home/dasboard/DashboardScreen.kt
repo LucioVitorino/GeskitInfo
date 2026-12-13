@@ -1,4 +1,3 @@
-
 package ao.co.isptec.aplm.geskitinfo.presentation.home.dashboard
 
 import androidx.compose.foundation.layout.Arrangement
@@ -13,8 +12,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import ao.co.isptec.aplm.geskitinfo.core.ui.components.HomeHeader
 import ao.co.isptec.aplm.geskitinfo.core.ui.components.DashboardTitle
+import ao.co.isptec.aplm.geskitinfo.core.ui.components.HomeHeader
 import ao.co.isptec.aplm.geskitinfo.domain.model.UserRole
 import ao.co.isptec.aplm.geskitinfo.domain.model.UserSession
 import ao.co.isptec.aplm.geskitinfo.presentation.home.dashboard.components.AlertsCard
@@ -53,17 +52,17 @@ fun DashboardScreen(
             overdueCount = 1
         )
 
-        // Acção principal
+        // Acção principal: Abrir pedido por código / Leitor QR
         PickupRequestCard(
             onClick = {
-                onNavigate("HomeRoutes.PICKUP")
+                onNavigate(HomeRoutes.SCAN_CODE)
             }
         )
 
         // Lista de pedidos
         RequestListCard(
             onClick = {
-                onNavigate("HomeRoutes.REQUESTS")
+                onNavigate(HomeRoutes.REQUESTS)
             }
         )
 
@@ -71,7 +70,7 @@ fun DashboardScreen(
         SharedRequestsCard(
             modifier = Modifier.fillMaxWidth(),
             onClick = {
-                onNavigate("HomeRoutes.SHARED_REQUESTS")
+                onNavigate(HomeRoutes.SHARED_REQUESTS)
             }
         )
 
@@ -79,7 +78,7 @@ fun DashboardScreen(
         AlertsCard(
             unreadCount = 1,
             onClick = {
-                onNavigate("HomeRoutes.ALERTS")
+                onNavigate(HomeRoutes.ALERTS)
             }
         )
 
@@ -89,16 +88,16 @@ fun DashboardScreen(
 
             TechnicianToolsSection(
                 onEquipmentClick = {
-                    onNavigate("HomeRoutes.TECHNICIAN_EQUIPMENT")
+                    onNavigate(HomeRoutes.COMPOSE_REQUEST)
                 },
                 onRequestsClick = {
-                    onNavigate("HomeRoutes.TECHNICIAN_REQUESTS")
+                    onNavigate(HomeRoutes.REQUESTS)
                 },
                 onLocationsClick = {
-                    onNavigate("HomeRoutes.TECHNICIAN_LOCATIONS")
+                    onNavigate(HomeRoutes.LOCATIONS)
                 },
                 onReportsClick = {
-                    onNavigate("HomeRoutes.TECHNICIAN_REPORTS")
+                    onNavigate(HomeRoutes.ALERTS)
                 }
             )
         }
