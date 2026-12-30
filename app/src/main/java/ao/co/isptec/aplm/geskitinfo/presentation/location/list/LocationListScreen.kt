@@ -16,7 +16,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ChevronRight
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.AddLocationAlt
 import androidx.compose.material.icons.filled.Devices
 import androidx.compose.material.icons.filled.LocationOn
@@ -280,7 +280,7 @@ fun LocationListScreen(
                                 }
 
                                 Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.ChevronRight,
+                                    imageVector = Icons.Default.ChevronRight,
                                     contentDescription = null,
                                     tint = Color(0xFF5E5C54)
                                 )

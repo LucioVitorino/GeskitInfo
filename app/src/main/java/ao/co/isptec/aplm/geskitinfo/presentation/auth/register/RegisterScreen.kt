@@ -1,8 +1,8 @@
-
 package ao.co.isptec.aplm.geskitinfo.presentation.auth.register
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -20,6 +21,7 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Devices
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
@@ -33,6 +35,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -51,34 +54,24 @@ import ao.co.isptec.aplm.geskitinfo.ui.theme.SignalYellow
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun RegisterScreen(
-    onNavigateToLogin: () -> Unit
+    onNavigateToLogin: () -> Unit,
+    viewModel: RegisterViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
 ) {
-    var email by rememberSaveable { mutableStateOf("") }
-    var department by rememberSaveable { mutableStateOf("Engenharias") }
-    var password by rememberSaveable { mutableStateOf("") }
-    var confirmPassword by rememberSaveable { mutableStateOf("") }
+    val state by viewModel.uiState.collectAsState()
 
     var expanded by rememberSaveable { mutableStateOf(false) }
-    var attemptedRegistration by rememberSaveable { mutableStateOf(false) }
-    var registrationMessage by rememberSaveable { mutableStateOf("") }
 
-    val departments = listOf(
-        "Engenharias",
-        "Ciências Sociais e Humanas",
-        "Ciências Económicas e Empresariais",
-        "Arquitectura e Urbanismo",
-        "DTI - Serviços Técnicos"
-    )
+    val fullNameError = state.attemptedRegistration && state.fullName.trim().isBlank()
 
     val validEmail = Regex(
         "^[A-Za-z0-9._%+-]+@isptec\\.co\\.ao$",
         RegexOption.IGNORE_CASE
-    ).matches(email.trim())
+    ).matches(state.email.trim())
 
-    val emailError = attemptedRegistration && !validEmail
-    val passwordError = attemptedRegistration && password.length < 8
-    val confirmPasswordError = attemptedRegistration &&
-            (confirmPassword.isBlank() || confirmPassword != password)
+    val emailError = state.attemptedRegistration && !validEmail
+    val passwordError = state.attemptedRegistration && state.password.length < 8
+    val confirmPasswordError = state.attemptedRegistration &&
+            (state.confirmPassword.isBlank() || state.confirmPassword != state.password)
 
     Column(
         modifier = Modifier
@@ -166,16 +159,65 @@ fun RegisterScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
+                    text = "Nome completo",
+                    style = MaterialTheme.typography.labelLarge
+                )
+
+                OutlinedTextField(
+                    value = state.fullName,
+                    onValueChange = {
+                        viewModel.onFullNameChanged(it)
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp),
+                    singleLine = true,
+                    isError = fullNameError,
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(
+                        color = MaterialTheme.colorScheme.onSurface
+                    ),
+                    placeholder = {
+                        Text(
+                            text = "Nome e Apelido",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    },
+                    shape = RoundedCornerShape(16.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        disabledTextColor = MaterialTheme.colorScheme.onSurface.copy(
+                            alpha = 0.5f
+                        ),
+                        focusedContainerColor = MaterialTheme.colorScheme.surface,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                        errorContainerColor = MaterialTheme.colorScheme.surface,
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                        errorBorderColor = MaterialTheme.colorScheme.error,
+                        focusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        unfocusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        cursorColor = MaterialTheme.colorScheme.primary
+                    )
+                )
+
+                if (fullNameError) {
+                    Text(
+                        text = "Introduza o seu nome completo.",
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+
+                Text(
                     text = "Email institucional",
                     style = MaterialTheme.typography.labelLarge
                 )
 
-
                 OutlinedTextField(
-                    value = email,
+                    value = state.email,
                     onValueChange = {
-                        email = it
-                        registrationMessage = ""
+                        viewModel.onEmailChanged(it)
                     },
                     modifier = Modifier
                         .fillMaxWidth()
@@ -213,10 +255,9 @@ fun RegisterScreen(
                     )
                 )
 
-
                 if (emailError) {
                     Text(
-                        text = "Introduza um email institucional válido.",
+                        text = "Introduza um email institucional válido (@isptec.co.ao).",
                         color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodyMedium
                     )
@@ -227,62 +268,91 @@ fun RegisterScreen(
                     style = MaterialTheme.typography.labelLarge
                 )
 
-                ExposedDropdownMenuBox(
-                    expanded = expanded,
-                    onExpandedChange = { expanded = it }
-                ) {
-
-                    OutlinedTextField(
-                        value = department,
-                        onValueChange = {},
-                        readOnly = true,
+                if (state.isLoadingDepartments) {
+                    Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .menuAnchor(
-                                androidx.compose.material3.ExposedDropdownMenuAnchorType.PrimaryNotEditable,
-                                enabled = true
-                            ),
-                        singleLine = true,
-                        textStyle = MaterialTheme.typography.bodyLarge.copy(
-                            color = MaterialTheme.colorScheme.onSurface
-                        ),
-                        trailingIcon = {
-                            ExposedDropdownMenuDefaults.TrailingIcon(
-                                expanded = expanded
-                            )
-                        },
-                        shape = RoundedCornerShape(16.dp),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = MaterialTheme.colorScheme.onSurface,
-                            unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
-                            focusedContainerColor = MaterialTheme.colorScheme.surface,
-                            unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                            focusedBorderColor = MaterialTheme.colorScheme.primary,
-                            unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                            cursorColor = MaterialTheme.colorScheme.primary
-                        )
-                    )
-
-
-                    ExposedDropdownMenu(
-                        expanded = expanded,
-                        onDismissRequest = { expanded = false }
+                            .height(56.dp),
+                        contentAlignment = Alignment.CenterStart
                     ) {
-                        departments.forEach { item ->
-                            DropdownMenuItem(
-                                text = {
-                                    Text(
-                                        text = item,
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                },
-                                onClick = {
-                                    department = item
-                                    expanded = false
-                                }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(24.dp),
+                                strokeWidth = 2.dp,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Text(
+                                text = "A carregar departamentos...",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
+                } else {
+                    ExposedDropdownMenuBox(
+                        expanded = expanded,
+                        onExpandedChange = { expanded = it }
+                    ) {
+                        OutlinedTextField(
+                            value = state.selectedDepartment?.name ?: "Selecione o departamento",
+                            onValueChange = {},
+                            readOnly = true,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .menuAnchor(
+                                    androidx.compose.material3.ExposedDropdownMenuAnchorType.PrimaryNotEditable,
+                                    enabled = true
+                                ),
+                            singleLine = true,
+                            textStyle = MaterialTheme.typography.bodyLarge.copy(
+                                color = MaterialTheme.colorScheme.onSurface
+                            ),
+                            trailingIcon = {
+                                ExposedDropdownMenuDefaults.TrailingIcon(
+                                    expanded = expanded
+                                )
+                            },
+                            shape = RoundedCornerShape(16.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                                unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                                focusedContainerColor = MaterialTheme.colorScheme.surface,
+                                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                                focusedBorderColor = MaterialTheme.colorScheme.primary,
+                                unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                                cursorColor = MaterialTheme.colorScheme.primary
+                            )
+                        )
+
+                        ExposedDropdownMenu(
+                            expanded = expanded,
+                            onDismissRequest = { expanded = false }
+                        ) {
+                            state.departments.forEach { item ->
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(
+                                            text = item.name,
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                    },
+                                    onClick = {
+                                        viewModel.onDepartmentSelected(item)
+                                        expanded = false
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
+
+                if (state.departmentsError != null) {
+                    Text(
+                        text = state.departmentsError!!,
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
                 }
 
                 Text(
@@ -291,10 +361,9 @@ fun RegisterScreen(
                 )
 
                 PasswordField(
-                    value = password,
+                    value = state.password,
                     onValueChange = {
-                        password = it
-                        registrationMessage = ""
+                        viewModel.onPasswordChanged(it)
                     },
                     placeholder = "Mínimo 8 caracteres",
                     isError = passwordError
@@ -314,10 +383,9 @@ fun RegisterScreen(
                 )
 
                 PasswordField(
-                    value = confirmPassword,
+                    value = state.confirmPassword,
                     onValueChange = {
-                        confirmPassword = it
-                        registrationMessage = ""
+                        viewModel.onConfirmPasswordChanged(it)
                     },
                     placeholder = "Repita a palavra-passe",
                     isError = confirmPasswordError
@@ -335,22 +403,13 @@ fun RegisterScreen(
             // Registo
             Button(
                 onClick = {
-                    attemptedRegistration = true
-
-                    registrationMessage = when {
-                        !validEmail ->
-                            "Verifique o email institucional."
-
-                        password.length < 8 ->
-                            "A palavra-passe deve ter pelo menos 8 caracteres."
-
-                        confirmPassword != password ->
-                            "As palavras-passe não coincidem."
-
-                        else ->
-                            "Registo validado"
-                    }
+                    viewModel.register(
+                        onSuccess = {
+                            onNavigateToLogin()
+                        }
+                    )
                 },
+                enabled = !state.isLoadingRegister && !state.isLoadingDepartments,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(52.dp),
@@ -360,18 +419,26 @@ fun RegisterScreen(
                     contentColor = Color(0xFF1C1B17)
                 )
             ) {
-                Text(
-                    text = "Registar",
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
+                if (state.isLoadingRegister) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(24.dp),
+                        strokeWidth = 2.dp,
+                        color = Color(0xFF1C1B17)
+                    )
+                } else {
+                    Text(
+                        text = "Registar",
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
             }
 
-            if (registrationMessage.isNotBlank()) {
+            if (state.registerError != null) {
                 Text(
-                    text = registrationMessage,
+                    text = state.registerError!!,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.error
                 )
             }
 
@@ -403,7 +470,10 @@ fun RegisterScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
-                TextButton(onClick = onNavigateToLogin) {
+                TextButton(
+                    onClick = onNavigateToLogin,
+                    enabled = !state.isLoadingRegister
+                ) {
                     Text(
                         text = "Entrar",
                         color = MaterialTheme.colorScheme.onBackground,
