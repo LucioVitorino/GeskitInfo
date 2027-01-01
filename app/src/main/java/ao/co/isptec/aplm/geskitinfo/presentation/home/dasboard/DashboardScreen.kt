@@ -17,6 +17,7 @@ import ao.co.isptec.aplm.geskitinfo.core.ui.components.HomeHeader
 import ao.co.isptec.aplm.geskitinfo.domain.model.UserRole
 import ao.co.isptec.aplm.geskitinfo.domain.model.UserSession
 import ao.co.isptec.aplm.geskitinfo.presentation.home.dashboard.components.AlertsCard
+import ao.co.isptec.aplm.geskitinfo.presentation.home.dashboard.components.EquipmentInventoryCard
 import ao.co.isptec.aplm.geskitinfo.presentation.home.dashboard.components.PendingRequestsCard
 import ao.co.isptec.aplm.geskitinfo.presentation.home.dashboard.components.PickupRequestCard
 import ao.co.isptec.aplm.geskitinfo.presentation.home.dashboard.components.RequestListCard
@@ -59,6 +60,14 @@ fun DashboardScreen(
             }
         )
 
+        // Consulta de Equipamentos / Inventário (Disponível para Solicitante e Técnico)
+        EquipmentInventoryCard(
+            modifier = Modifier.fillMaxWidth(),
+            onClick = {
+                onNavigate(HomeRoutes.EQUIPMENT_INVENTORY)
+            }
+        )
+
         // Lista de pedidos
         RequestListCard(
             onClick = {
@@ -87,17 +96,14 @@ fun DashboardScreen(
             Spacer(modifier = Modifier.height(4.dp))
 
             TechnicianToolsSection(
-                onEquipmentClick = {
-                    onNavigate(HomeRoutes.COMPOSE_REQUEST)
-                },
                 onRequestsClick = {
-                    onNavigate(HomeRoutes.REQUESTS)
+                    onNavigate(HomeRoutes.TECHNICIAN_REQUESTS)
                 },
                 onLocationsClick = {
-                    onNavigate(HomeRoutes.LOCATIONS)
+                    onNavigate(HomeRoutes.TECHNICIAN_LOCATIONS)
                 },
                 onReportsClick = {
-                    onNavigate(HomeRoutes.ALERTS)
+                    onNavigate(HomeRoutes.TECHNICIAN_REPORTS)
                 }
             )
         }

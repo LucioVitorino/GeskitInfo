@@ -1,4 +1,3 @@
-
 package ao.co.isptec.aplm.geskitinfo.presentation.home.navigation
 
 object HomeRoutes {
@@ -40,9 +39,14 @@ object HomeRoutes {
     const val CREATE_LOCATION = "create_location"
     const val EVENT_HISTORY = "event_history/{code}"
 
-    // Ferramentas exclusivas do Técnico
-    const val TECHNICIAN_EQUIPMENT = "technician_equipment"
+    // Ferramentas / Inventário
+    const val EQUIPMENT_INVENTORY = "equipment_inventory"
+    const val TECHNICIAN_EQUIPMENT = EQUIPMENT_INVENTORY
     const val TECHNICIAN_REQUESTS = "technician_requests"
     const val TECHNICIAN_LOCATIONS = "technician_locations"
     const val TECHNICIAN_REPORTS = "technician_reports"
+    const val CATEGORY_MANAGEMENT = "category_management"
+    const val INVENTORY_EQUIPMENT_DETAIL = "inventory_equipment_detail/{id}"
+    const val EQUIPMENT_CREATE = "equipment_create"
+    const val EQUIPMENT_EDIT = "equipment_edit/{id}"
 }

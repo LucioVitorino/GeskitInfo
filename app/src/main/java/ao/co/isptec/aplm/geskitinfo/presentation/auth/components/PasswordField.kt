@@ -1,4 +1,3 @@
-
 package ao.co.isptec.aplm.geskitinfo.presentation.auth.components
 
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,7 +28,8 @@ fun PasswordField(
     onValueChange: (String) -> Unit,
     placeholder: String,
     modifier: Modifier = Modifier,
-    isError: Boolean = false
+    isError: Boolean = false,
+    enabled: Boolean = true
 ) {
     var passwordVisible by rememberSaveable {
         mutableStateOf(false)
@@ -43,6 +43,7 @@ fun PasswordField(
             .heightIn(min = 52.dp),
         singleLine = true,
         isError = isError,
+        enabled = enabled,
 
         textStyle = MaterialTheme.typography.bodyLarge.copy(
             color = MaterialTheme.colorScheme.onSurface
@@ -65,7 +66,8 @@ fun PasswordField(
             IconButton(
                 onClick = {
                     passwordVisible = !passwordVisible
-                }
+                },
+                enabled = enabled
             ) {
                 Icon(
                     imageVector = if (passwordVisible) {

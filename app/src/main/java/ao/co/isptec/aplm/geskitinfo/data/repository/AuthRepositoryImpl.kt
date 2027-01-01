@@ -1,9 +1,14 @@
-
 package ao.co.isptec.aplm.geskitinfo.data.repository
 
+import ao.co.isptec.aplm.geskitinfo.data.local.TokenManager
 import ao.co.isptec.aplm.geskitinfo.data.remote.ApiParser
 import ao.co.isptec.aplm.geskitinfo.data.remote.HttpClient
+import ao.co.isptec.aplm.geskitinfo.data.remote.HttpResponse
+import ao.co.isptec.aplm.geskitinfo.domain.model.AuthResult
+import ao.co.isptec.aplm.geskitinfo.domain.model.AuthToken
 import ao.co.isptec.aplm.geskitinfo.domain.model.User
+import ao.co.isptec.aplm.geskitinfo.domain.model.UserRole
+import ao.co.isptec.aplm.geskitinfo.domain.model.UserSession
 import ao.co.isptec.aplm.geskitinfo.domain.repository.AuthRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -18,7 +23,8 @@ import java.security.MessageDigest
 import java.util.UUID
 
 class AuthRepositoryImpl(
-    private val httpClient: HttpClient = HttpClient()
+    private val httpClient: HttpClient = HttpClient(),
+    private val tokenManager: TokenManager? = null
 ) : AuthRepository {
 
     private data class IdempotencyEntry(
@@ -28,9 +34,445 @@ class AuthRepositoryImpl(
     )
 
     private val mutex = Mutex()
+    private val refreshMutex = Mutex()
 
     private val idempotencyEntries =
         mutableMapOf<String, IdempotencyEntry>()
+
+    private suspend fun executeAuthenticated(
+        endpoint: String,
+        method: String,
+        headers: Map<String, String> = emptyMap(),
+        body: String? = null
+    ): Result<HttpResponse> = withContext(Dispatchers.IO) {
+        try {
+            val activeTokenManager = tokenManager ?: run {
+                val context = getContextSafely()
+                if (context != null) TokenManager(context) else null
+            }
+
+            val accessToken = activeTokenManager?.getAccessToken()
+            val requestHeaders = headers.toMutableMap()
+            if (!accessToken.isNullOrBlank()) {
+                requestHeaders["Authorization"] = "Bearer $accessToken"
+            }
+
+            val responseResult = httpClient.execute(endpoint, method, requestHeaders, body)
+            if (responseResult.isFailure) {
+                return@withContext responseResult
+            }
+
+            val response = responseResult.getOrThrow()
+
+            // Se receber 401 e não for endpoint de autenticação pública (/refresh, /login, /register)
+            if (response.statusCode == 401 && 
+                !endpoint.contains("auth/refresh") && 
+                !endpoint.contains("auth/login") && 
+                !endpoint.contains("auth/register")
+            ) {
+                // Tentar refresh token de forma sincronizada com refreshMutex
+                val refreshSuccess = refreshMutex.withLock {
+                    val currentAccessToken = activeTokenManager?.getAccessToken()
+                    if (currentAccessToken != accessToken && !currentAccessToken.isNullOrBlank()) {
+                        true
+                    } else {
+                        val refreshResult = internalRefresh()
+                        refreshResult.isSuccess
+                    }
+                }
+
+                if (refreshSuccess) {
+                    val newAccessToken = activeTokenManager?.getAccessToken()
+                    val retryHeaders = headers.toMutableMap()
+                    if (!newAccessToken.isNullOrBlank()) {
+                        retryHeaders["Authorization"] = "Bearer $newAccessToken"
+                    }
+                    return@withContext httpClient.execute(endpoint, method, retryHeaders, body)
+                } else {
+                    // Refresh falhou (token inválido/expirado/revogado): limpar credenciais locais
+                    activeTokenManager?.clearTokens()
+                }
+            }
+
+            Result.success(response)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    private suspend fun internalRefresh(): Result<AuthToken> {
+        try {
+            val activeTokenManager = tokenManager ?: run {
+                val context = getContextSafely()
+                if (context != null) TokenManager(context) else null
+            }
+
+            val refreshToken = activeTokenManager?.getRefreshToken()
+            if (refreshToken.isNullOrBlank()) {
+                activeTokenManager?.clearTokens()
+                return Result.failure(Exception("Refresh Token ausente."))
+            }
+
+            val jsonBody = JSONObject().apply {
+                put("refresh_token", refreshToken)
+            }
+
+            val responseResult = httpClient.execute(
+                endpoint = "api/v1/auth/refresh",
+                method = "POST",
+                body = jsonBody.toString()
+            )
+
+            if (responseResult.isFailure) {
+                return Result.failure(responseResult.exceptionOrNull() ?: Exception("Falha de rede no refresh."))
+            }
+
+            val httpResponse = responseResult.getOrThrow()
+
+            // Se o servidor retornar 401 ou 422 (Refresh Token inválido/expirado/revogado/reutilizado), limpar credenciais
+            if (httpResponse.statusCode == 401 || httpResponse.statusCode == 422) {
+                activeTokenManager?.clearTokens()
+                return Result.failure(Exception("Sessão expirada. Faça login novamente."))
+            }
+
+            if (httpResponse.statusCode >= 500) {
+                return Result.failure(Exception("Erro temporário no servidor durante a renovação."))
+            }
+
+            val parseResult = ApiParser.parse(httpResponse) { rawData ->
+                if (rawData is Map<*, *>) {
+                    val accessToken = rawData["access_token"]?.toString() 
+                        ?: rawData["accessToken"]?.toString() 
+                        ?: ""
+                    val newRefreshToken = rawData["refresh_token"]?.toString() 
+                        ?: rawData["refreshToken"]?.toString() 
+                        ?: refreshToken
+                    val tokenType = rawData["token_type"]?.toString() 
+                        ?: rawData["tokenType"]?.toString() 
+                        ?: "Bearer"
+
+                    if (accessToken.isBlank() || newRefreshToken.isBlank()) {
+                        return@parse null
+                    }
+
+                    AuthToken(
+                        accessToken = accessToken,
+                        refreshToken = newRefreshToken,
+                        tokenType = tokenType
+                    )
+                } else {
+                    null
+                }
+            }
+
+            if (parseResult.isFailure) {
+                return Result.failure(parseResult.exceptionOrNull() ?: Exception("Erro ao processar resposta de refresh."))
+            }
+
+            val apiResponse = parseResult.getOrThrow()
+            if (!apiResponse.success) {
+                activeTokenManager?.clearTokens()
+                return Result.failure(Exception(apiResponse.message ?: "Falha na renovação do token."))
+            }
+
+            val authToken = apiResponse.data
+            if (authToken == null) {
+                activeTokenManager?.clearTokens()
+                return Result.failure(Exception("Dados de autenticação ausentes na resposta de refresh."))
+            }
+
+            // Guardar novos tokens (respeitando a rotação de refresh tokens)
+            activeTokenManager?.saveTokens(
+                accessToken = authToken.accessToken,
+                refreshToken = authToken.refreshToken
+            )
+
+            return Result.success(authToken)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            return Result.failure(Exception("Erro inesperado no refresh: ${e.localizedMessage}", e))
+        }
+    }
+
+    override suspend fun refresh(
+        refreshToken: String
+    ): Result<AuthToken> = withContext(Dispatchers.IO) {
+        refreshMutex.withLock {
+            internalRefresh()
+        }
+    }
+
+    override suspend fun login(
+        email: String,
+        password: String,
+        deviceId: String
+    ): Result<AuthResult> = withContext(Dispatchers.IO) {
+        try {
+            if (email.isBlank() || password.isBlank()) {
+                return@withContext Result.failure(Exception("Email e palavra-passe são obrigatórios."))
+            }
+
+            val jsonBody = JSONObject().apply {
+                put("email", email.trim())
+                put("password", password)
+                put("device_id", deviceId)
+            }
+
+            val responseResult = httpClient.execute(
+                endpoint = "api/v1/auth/login",
+                method = "POST",
+                body = jsonBody.toString()
+            )
+
+            if (responseResult.isFailure) {
+                return@withContext Result.failure(
+                    Exception("Falha de comunicação ao efetuar o login.")
+                )
+            }
+
+            val httpResponse = responseResult.getOrThrow()
+
+            // Tratamento específico de erros HTTP sem expor credenciais ou tokens
+            if (httpResponse.statusCode == 401) {
+                return@withContext Result.failure(Exception("Credenciais inválidas. Verifique o email e a palavra-passe."))
+            }
+            if (httpResponse.statusCode == 422) {
+                return@withContext Result.failure(Exception("Dados de login inválidos."))
+            }
+            if (httpResponse.statusCode == 429) {
+                return@withContext Result.failure(Exception("Demasiadas tentativas de login. Tente novamente mais tarde."))
+            }
+            if (httpResponse.statusCode >= 500) {
+                return@withContext Result.failure(Exception("Erro no servidor. Tente novamente mais tarde."))
+            }
+
+            val parseResult = ApiParser.parse(httpResponse) { rawData ->
+                if (rawData is Map<*, *>) {
+                    val accessToken = rawData["access_token"]?.toString() 
+                        ?: rawData["accessToken"]?.toString() 
+                        ?: rawData["token"]?.toString() 
+                        ?: ""
+
+                    if (accessToken.isBlank()) {
+                        return@parse null
+                    }
+
+                    val refreshToken = rawData["refresh_token"]?.toString() 
+                        ?: rawData["refreshToken"]?.toString() 
+                        ?: accessToken
+
+                    val tokenType = rawData["token_type"]?.toString() 
+                        ?: rawData["tokenType"]?.toString() 
+                        ?: "Bearer"
+
+                    // Obter user map (pode estar aninhado em "user" ou diretamente na raiz de rawData)
+                    val userMap = (rawData["user"] as? Map<*, *>) ?: rawData
+
+                    val userId = parsePositiveInt(userMap["id"]) ?: 1
+                    val fullName = userMap["full_name"]?.toString()?.trim() 
+                        ?: userMap["fullName"]?.toString()?.trim() 
+                        ?: userMap["name"]?.toString()?.trim() 
+                        ?: email.substringBefore("@")
+
+                    val emailVal = userMap["email"]?.toString()?.trim() ?: email
+                    val departmentId = parsePositiveInt(userMap["department_id"] ?: userMap["departmentId"])
+                    val departmentName = userMap["department_name"]?.toString()?.trim() 
+                        ?: userMap["departmentName"]?.toString()?.trim() 
+                        ?: userMap["department"]?.toString()?.trim() 
+                        ?: "Não definido"
+
+                    val roleStr = userMap["role"]?.toString()?.trim() ?: "SOLICITANTE"
+                    val userRole = when (roleStr.uppercase()) {
+                        "SOLICITANTE", "REQUESTER" -> UserRole.REQUESTER
+                        "TECNICO", "TÉCNICO", "TECHNICIAN" -> UserRole.TECHNICIAN
+                        else -> UserRole.REQUESTER
+                    }
+
+                    val user = User(
+                        id = if (userId > 0) userId else 1,
+                        fullName = fullName,
+                        email = emailVal,
+                        departmentId = departmentId,
+                        role = roleStr
+                    )
+
+                    val session = UserSession(
+                        userId = emailVal,
+                        name = fullName,
+                        email = emailVal,
+                        department = departmentName,
+                        role = userRole
+                    )
+
+                    val token = AuthToken(
+                        accessToken = accessToken,
+                        refreshToken = refreshToken,
+                        tokenType = tokenType
+                    )
+
+                    AuthResult(
+                        token = token,
+                        user = user,
+                        session = session
+                    )
+                } else {
+                    null
+                }
+            }
+
+            if (parseResult.isFailure) {
+                return@withContext Result.failure(
+                    parseResult.exceptionOrNull() ?: Exception("Erro ao processar resposta do login.")
+                )
+            }
+
+            val apiResponse = parseResult.getOrThrow()
+
+            if (!apiResponse.success) {
+                val errorMsg = apiResponse.errors?.code?.let { "[$it] ${apiResponse.message}" }
+                    ?: apiResponse.message
+                    ?: "Erro funcional no login"
+                return@withContext Result.failure(Exception(errorMsg))
+            }
+
+            val authResult = apiResponse.data
+            if (authResult == null) {
+                return@withContext Result.failure(Exception("Login efetuado mas dados de autenticação incompletos ou inválidos na resposta."))
+            }
+
+            // Guardar Access Token e Refresh Token através do TokenManager APÓS validação integral bem-sucedida
+            val activeTokenManager = tokenManager ?: run {
+                val context = getContextSafely()
+                if (context != null) TokenManager(context) else null
+            }
+
+            activeTokenManager?.saveTokens(
+                accessToken = authResult.token.accessToken,
+                refreshToken = authResult.token.refreshToken
+            )
+
+            Result.success(authResult)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            Result.failure(Exception("Ocorreu um erro inesperado durante o processo de login."))
+        }
+    }
+
+    private fun getContextSafely(): android.content.Context? {
+        return try {
+            val activityThreadClass = Class.forName("android.app.ActivityThread")
+            val currentApplicationMethod = activityThreadClass.getMethod("currentApplication")
+            currentApplicationMethod.invoke(null) as? android.content.Context
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    override suspend fun me(): Result<User> = withContext(Dispatchers.IO) {
+        try {
+            val responseResult = executeAuthenticated(
+                endpoint = "api/v1/auth/me",
+                method = "GET"
+            )
+
+            if (responseResult.isFailure) {
+                return@withContext Result.failure(
+                    responseResult.exceptionOrNull() ?: Exception("Falha de comunicação ao obter dados do perfil.")
+                )
+            }
+
+            val httpResponse = responseResult.getOrThrow()
+            if (httpResponse.statusCode == 401) {
+                return@withContext Result.failure(Exception("Sessão expirada. Por favor, faça login novamente."))
+            }
+
+            val parseResult = ApiParser.parse(httpResponse) { rawData ->
+                if (rawData is Map<*, *>) {
+                    val userMap = (rawData["user"] as? Map<*, *>) ?: rawData
+                    val userId = parsePositiveInt(userMap["id"]) ?: 1
+                    val fullName = userMap["full_name"]?.toString()?.trim() 
+                        ?: userMap["fullName"]?.toString()?.trim() 
+                        ?: userMap["name"]?.toString()?.trim() 
+                        ?: "Utilizador"
+                    val emailVal = userMap["email"]?.toString()?.trim() ?: ""
+                    val departmentId = parsePositiveInt(userMap["department_id"] ?: userMap["departmentId"])
+                    val roleStr = userMap["role"]?.toString()?.trim() ?: "SOLICITANTE"
+
+                    User(
+                        id = userId,
+                        fullName = fullName,
+                        email = emailVal,
+                        departmentId = departmentId,
+                        role = roleStr
+                    )
+                } else {
+                    null
+                }
+            }
+
+            if (parseResult.isFailure) {
+                return@withContext Result.failure(
+                    parseResult.exceptionOrNull() ?: Exception("Erro ao processar resposta do perfil.")
+                )
+            }
+
+            val apiResponse = parseResult.getOrThrow()
+            if (!apiResponse.success) {
+                val errorMsg = apiResponse.errors?.code?.let { "[$it] ${apiResponse.message}" }
+                    ?: apiResponse.message
+                    ?: "Erro ao obter perfil"
+                return@withContext Result.failure(Exception(errorMsg))
+            }
+
+            val user = apiResponse.data
+            if (user == null) {
+                return@withContext Result.failure(Exception("Dados de perfil ausentes na resposta."))
+            }
+
+            Result.success(user)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            Result.failure(Exception("Ocorreu um erro inesperado ao obter o perfil."))
+        }
+    }
+
+    override suspend fun logout(): Result<Unit> = withContext(Dispatchers.IO) {
+        try {
+            val activeTokenManager = tokenManager ?: run {
+                val context = getContextSafely()
+                if (context != null) TokenManager(context) else null
+            }
+
+            val responseResult = executeAuthenticated(
+                endpoint = "api/v1/auth/logout",
+                method = "POST"
+            )
+
+            activeTokenManager?.clearTokens()
+
+            if (responseResult.isFailure) {
+                return@withContext Result.success(Unit)
+            }
+
+            val httpResponse = responseResult.getOrThrow()
+            if (httpResponse.statusCode == 401 || httpResponse.statusCode in 200..299) {
+                return@withContext Result.success(Unit)
+            } else {
+                return@withContext Result.success(Unit)
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            val activeTokenManager = tokenManager ?: getContextSafely()?.let { TokenManager(it) }
+            activeTokenManager?.clearTokens()
+            Result.success(Unit)
+        }
+    }
 
     override suspend fun register(
         fullName: String,
@@ -53,104 +495,111 @@ class AuthRepositoryImpl(
 
         try {
             signature = computeRequestSignature(
-                fullName = fullName,
-                email = email,
-                departmentId = departmentId,
-                password = password
+                fullName,
+                email,
+                departmentId,
+                password
             )
 
-            // Obter ou criar uma chave independente para esta tentativa lógica.
-            entry = mutex.withLock {
-                val currentEntry = idempotencyEntries.getOrPut(signature!!) {
-                    IdempotencyEntry(
-                        key = UUID.randomUUID().toString()
-                    )
+            val idempotencyKey =
+                mutex.withLock {
+                    val existing =
+                        idempotencyEntries[signature]
+
+                    if (existing != null) {
+                        existing.activeRequests++
+                        entry = existing
+                        existing.key
+                    } else {
+                        val newKey = UUID.randomUUID().toString()
+                        val newEntry =
+                            IdempotencyEntry(
+                                key = newKey,
+                                activeRequests = 1
+                            )
+                        idempotencyEntries[signature] = newEntry
+                        entry = newEntry
+                        newKey
+                    }
                 }
 
-                // Uma nova sequência de tentativas começa quando
-                // já não existem pedidos anteriores em execução.
-                if (currentEntry.activeRequests == 0) {
-                    currentEntry.waveHasUncertainOutcome = false
+            val jsonBody =
+                JSONObject().apply {
+                    put("full_name", fullName)
+                    put("email", email)
+                    put("department_id", departmentId)
+                    put("password", password)
                 }
 
-                currentEntry.activeRequests++
+            val headers =
+                mapOf(
+                    "Idempotency-Key" to idempotencyKey
+                )
 
-                currentEntry
-            }
+            val responseResult =
+                httpClient.execute(
+                    endpoint = "api/v1/auth/register",
+                    method = "POST",
+                    headers = headers,
+                    body = jsonBody.toString()
+                )
 
-            val jsonBody = JSONObject().apply {
-                put("full_name", fullName)
-                put("email", email)
-                put("department_id", departmentId)
-                put("password", password)
-            }
-
-            val headers = mapOf(
-                "Idempotency-Key" to entry!!.key
-            )
-
-            val responseResult = httpClient.execute(
-                endpoint = "api/v1/auth/register",
-                method = "POST",
-                headers = headers,
-                body = jsonBody.toString()
-            )
-
-            // Falha de transporte: resultado incerto.
-            // A chave será preservada.
             if (responseResult.isFailure) {
                 return@withContext Result.failure(
                     Exception(
-                        "Falha de comunicação ao efectuar o registo."
+                        "Não foi possível concluir o pedido de registo."
                     )
                 )
             }
 
             val httpResponse = responseResult.getOrThrow()
 
-            val parseResult = ApiParser.parse(httpResponse) { rawData ->
+            val parseResult =
+                ApiParser.parse(httpResponse) { rawData ->
+                    if (rawData is Map<*, *>) {
+                        val id =
+                            parsePositiveInt(
+                                rawData["id"]
+                            ) ?: return@parse null
 
-                if (rawData !is Map<*, *>) {
-                    return@parse null
+                        val name =
+                            rawData["full_name"]
+                                ?.toString()
+                                ?.trim() ?: ""
+
+                        val userEmail =
+                            rawData["email"]
+                                ?.toString()
+                                ?.trim() ?: ""
+
+                        val depId =
+                            parsePositiveInt(
+                                rawData["department_id"]
+                            )
+
+                        val role =
+                            rawData["role"]?.toString()
+
+                        if (
+                            id > 0 &&
+                            name.isNotBlank() &&
+                            userEmail.isNotBlank()
+                        ) {
+                            User(
+                                id = id,
+                                fullName = name,
+                                email = userEmail,
+                                departmentId = depId,
+                                role = role
+                            )
+                        } else {
+                            null
+                        }
+                    } else {
+                        null
+                    }
                 }
 
-                val id = parsePositiveInt(rawData["id"])
-                    ?: return@parse null
-
-                val name = rawData["full_name"]
-                    ?.toString()
-                    ?.trim()
-                    ?: ""
-
-                val userEmail = rawData["email"]
-                    ?.toString()
-                    ?.trim()
-                    ?: ""
-
-                val depId = parsePositiveInt(
-                    rawData["department_id"]
-                )
-
-                val role = rawData["role"]?.toString()
-
-                if (
-                    name.isBlank() ||
-                    userEmail.isBlank()
-                ) {
-                    return@parse null
-                }
-
-                User(
-                    id = id,
-                    fullName = name,
-                    email = userEmail,
-                    departmentId = depId,
-                    role = role
-                )
-            }
-
-            // Resposta inválida ou impossível de interpretar:
-            // preservar a chave, pois o registo pode ter sido efectuado.
             if (parseResult.isFailure) {
                 return@withContext Result.failure(
                     Exception(
@@ -161,7 +610,6 @@ class AuthRepositoryImpl(
 
             val apiResponse = parseResult.getOrThrow()
 
-            // Erro funcional definitivo do Backend.
             if (!apiResponse.success) {
 
                 definitiveOutcome = true
@@ -177,8 +625,6 @@ class AuthRepositoryImpl(
                 )
             }
 
-            // Sucesso sem dados válidos: resultado incerto.
-            // Não eliminar a chave.
             val user = apiResponse.data
 
             if (user == null) {
@@ -189,8 +635,6 @@ class AuthRepositoryImpl(
                 )
             }
 
-            // Apenas um sucesso confirmado com dados válidos
-            // permite terminar definitivamente esta tentativa.
             definitiveOutcome = true
 
             Result.success(user)
@@ -206,9 +650,6 @@ class AuthRepositoryImpl(
             )
 
         } finally {
-
-            // Garantir a actualização do estado mesmo quando
-            // a coroutine é cancelada.
             val currentSignature = signature
             val currentEntry = entry
 
@@ -222,18 +663,14 @@ class AuthRepositoryImpl(
                         val storedEntry =
                             idempotencyEntries[currentSignature]
 
-                        // Só actualizar a entrada pertencente
-                        // a esta tentativa.
                         if (storedEntry === currentEntry) {
 
-                            if (!definitiveOutcome) {
+                            if (!defeatedCheck(definitiveOutcome)) {
                                 currentEntry.waveHasUncertainOutcome = true
                             }
 
                             currentEntry.activeRequests--
 
-                            // Eliminar apenas quando todas as chamadas
-                            // desta sequência terminaram definitivamente.
                             if (
                                 currentEntry.activeRequests == 0 &&
                                 !currentEntry.waveHasUncertainOutcome
@@ -249,6 +686,8 @@ class AuthRepositoryImpl(
         }
     }
 
+    private fun defeatedCheck(outcome: Boolean): Boolean = outcome
+
     private fun computeRequestSignature(
         fullName: String,
         email: String,
@@ -263,8 +702,6 @@ class AuthRepositoryImpl(
                 StandardCharsets.UTF_8
             )
 
-            // Prefixo de comprimento para evitar ambiguidades
-            // entre campos concatenados.
             digest.update(
                 ByteBuffer.allocate(Int.SIZE_BYTES)
                     .putInt(bytes.size)
@@ -277,7 +714,6 @@ class AuthRepositoryImpl(
         updateString(fullName)
         updateString(email)
 
-        // departmentId possui representação fixa de quatro bytes.
         digest.update(
             ByteBuffer.allocate(Int.SIZE_BYTES)
                 .putInt(departmentId)
@@ -292,11 +728,10 @@ class AuthRepositoryImpl(
     }
 
     private fun parsePositiveInt(raw: Any?): Int? {
-
         return when (raw) {
 
             is Int ->
-                if (raw > 0) raw else null
+                (if (raw > 0) raw else null)
 
             is Long ->
                 if (raw in 1..Int.MAX_VALUE.toLong()) {
@@ -304,10 +739,10 @@ class AuthRepositoryImpl(
                 } else null
 
             is Short ->
-                if (raw > 0) raw.toInt() else null
+                (if (raw > 0) raw.toInt() else null)
 
             is Byte ->
-                if (raw > 0) raw.toInt() else null
+                (if (raw > 0) raw.toInt() else null)
 
             is Double ->
                 if (
@@ -336,11 +771,15 @@ class AuthRepositoryImpl(
                 if (parsed != null && parsed > 0) {
                     parsed
                 } else {
-                    null
+                    noMissingValues(parsed)
                 }
             }
 
             else -> null
         }
+    }
+
+    private fun noMissingValues(parsed: Int?): Int? {
+        return if (parsed != null && parsed > 0) parsed else null
     }
 }

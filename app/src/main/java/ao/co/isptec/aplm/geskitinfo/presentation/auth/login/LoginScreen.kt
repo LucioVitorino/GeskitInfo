@@ -1,4 +1,3 @@
-
 package ao.co.isptec.aplm.geskitinfo.presentation.auth.login
 
 import androidx.compose.foundation.background
@@ -10,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -19,6 +19,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Devices
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -28,6 +29,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -42,26 +44,25 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ao.co.isptec.aplm.geskitinfo.presentation.auth.components.PasswordField
 import ao.co.isptec.aplm.geskitinfo.ui.theme.SignalYellow
-import ao.co.isptec.aplm.geskitinfo.domain.model.UserRole
 import ao.co.isptec.aplm.geskitinfo.domain.model.UserSession
 
 @Composable
 fun LoginScreen(
     onNavigateToRegister: () -> Unit,
-    onLoginSuccess: (UserSession) -> Unit
+    onLoginSuccess: (UserSession) -> Unit,
+    viewModel: LoginViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
 ) {
-    var email by rememberSaveable { mutableStateOf("") }
+    val state by viewModel.uiState.collectAsState()
+
     var password by rememberSaveable { mutableStateOf("") }
-    var feedback by rememberSaveable { mutableStateOf("") }
-    var attemptedLogin by rememberSaveable { mutableStateOf(false) }
 
     val validEmail = Regex(
         "^[A-Za-z0-9._%+-]+@isptec\\.co\\.ao$",
         RegexOption.IGNORE_CASE
-    ).matches(email.trim())
+    ).matches(state.email.trim())
 
-    val emailError = attemptedLogin && !validEmail
-    val passwordError = attemptedLogin && password.isBlank()
+    val emailError = state.attemptedLogin && !validEmail
+    val passwordError = state.attemptedLogin && password.isBlank()
 
     Column(
         modifier = Modifier
@@ -139,17 +140,16 @@ fun LoginScreen(
                         style = MaterialTheme.typography.labelLarge
                     )
 
-
                     OutlinedTextField(
-                        value = email,
+                        value = state.email,
                         onValueChange = {
-                            email = it
-                            feedback = ""
+                            viewModel.onEmailChanged(it)
                         },
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(56.dp),
                         singleLine = true,
+                        enabled = !state.isLoading,
                         isError = emailError,
 
                         textStyle = MaterialTheme.typography.bodyLarge.copy(
@@ -191,7 +191,6 @@ fun LoginScreen(
                         )
                     )
 
-
                     if (emailError) {
                         Text(
                             text = "Introduza um email institucional válido.",
@@ -209,8 +208,8 @@ fun LoginScreen(
                         value = password,
                         onValueChange = {
                             password = it
-                            feedback = ""
                         },
+                        enabled = !state.isLoading,
                         placeholder = "Introduza a sua palavra-passe",
                         isError = passwordError
                     )
@@ -227,39 +226,12 @@ fun LoginScreen(
 
                     Button(
                         onClick = {
-                            attemptedLogin = true
-
-                            feedback = when {
-                                !validEmail -> {
-                                    "Verifique o email institucional."
-                                }
-
-                                password.isBlank() -> {
-                                    "Introduza a sua palavra-passe."
-                                }
-
-                                else -> {
-                                    val normalizedEmail = email.trim()
-
-                                    val userName = normalizedEmail
-                                        .substringBefore("@")
-                                        .replace(".", " ")
-                                        .replaceFirstChar { it.uppercase() }
-
-                                    val session = UserSession(
-                                        userId = normalizedEmail,
-                                        name = userName,
-                                        email = normalizedEmail,
-                                        department = "Não definido",
-                                        role = UserRole.REQUESTER
-                                    )
-
-                                    onLoginSuccess(session)
-
-                                    ""
-                                }
-                            }
+                            viewModel.login(
+                                password = password,
+                                onLoginSuccess = onLoginSuccess
+                            )
                         },
+                        enabled = !state.isLoading,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(52.dp),
@@ -269,17 +241,25 @@ fun LoginScreen(
                             contentColor = Color(0xFF1C1B17)
                         )
                     ) {
-                        Text(
-                            text = "Entrar  →",
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.SemiBold
-                        )
+                        if (state.isLoading) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(24.dp),
+                                strokeWidth = 2.dp,
+                                color = Color(0xFF1C1B17)
+                            )
+                        } else {
+                            Text(
+                                text = "Entrar  →",
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
                     }
 
-                    if (feedback.isNotBlank()) {
+                    if (state.error != null) {
                         Text(
-                            text = feedback,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            text = state.error!!,
+                            color = MaterialTheme.colorScheme.error,
                             style = MaterialTheme.typography.bodyMedium
                         )
                     }
@@ -319,6 +299,7 @@ fun LoginScreen(
                 ) {
                     TextButton(
                         onClick = onNavigateToRegister,
+                        enabled = !state.isLoading,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(52.dp)

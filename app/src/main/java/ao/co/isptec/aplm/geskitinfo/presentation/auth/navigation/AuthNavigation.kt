@@ -1,4 +1,3 @@
-
 package ao.co.isptec.aplm.geskitinfo.presentation.auth.navigation
 
 import androidx.compose.runtime.Composable
@@ -32,7 +31,10 @@ fun AuthNavigation(
 
     if (userSession != null) {
         HomeNavigation(
-            userSession = userSession!!
+            userSession = userSession!!,
+            onLogout = {
+                userSession = null
+            }
         )
     } else {
         NavHost(

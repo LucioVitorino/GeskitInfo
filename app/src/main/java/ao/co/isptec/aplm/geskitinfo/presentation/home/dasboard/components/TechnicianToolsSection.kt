@@ -1,4 +1,3 @@
-
 package ao.co.isptec.aplm.geskitinfo.presentation.home.dashboard.components
 
 import androidx.compose.foundation.clickable
@@ -13,7 +12,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Assessment
-import androidx.compose.material.icons.filled.Computer
 import androidx.compose.material.icons.filled.Inventory
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material3.Icon
@@ -29,7 +27,6 @@ import ao.co.isptec.aplm.geskitinfo.core.ui.components.SectionHeader
 
 @Composable
 fun TechnicianToolsSection(
-    onEquipmentClick: () -> Unit,
     onRequestsClick: () -> Unit,
     onLocationsClick: () -> Unit,
     onReportsClick: () -> Unit,
@@ -48,18 +45,6 @@ fun TechnicianToolsSection(
         Column(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-
-            TechnicianToolItem(
-                title = "Equipamentos",
-                description = "Gestão do inventário informático",
-                icon = {
-                    Icon(
-                        imageVector = Icons.Default.Computer,
-                        contentDescription = null
-                    )
-                },
-                onClick = onEquipmentClick
-            )
 
             TechnicianToolItem(
                 title = "Gestão de pedidos",
@@ -116,7 +101,7 @@ private fun TechnicianToolItem(
         contentColor = MaterialTheme.colorScheme.onSurface
     ) {
         Row(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(18.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
 

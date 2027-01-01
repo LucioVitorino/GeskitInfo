@@ -22,6 +22,11 @@ import ao.co.isptec.aplm.geskitinfo.domain.model.UserSession
 import ao.co.isptec.aplm.geskitinfo.presentation.account.AlertsScreen
 import ao.co.isptec.aplm.geskitinfo.presentation.account.ProfileScreen
 import ao.co.isptec.aplm.geskitinfo.presentation.home.dashboard.DashboardScreen
+import ao.co.isptec.aplm.geskitinfo.presentation.inventory.category.CategoryManagementScreen
+import ao.co.isptec.aplm.geskitinfo.presentation.inventory.equipment.EquipmentInventoryScreen
+import ao.co.isptec.aplm.geskitinfo.presentation.inventory.equipment.create.EquipmentCreateScreen
+import ao.co.isptec.aplm.geskitinfo.presentation.inventory.equipment.detail.EquipmentDetailScreen
+import ao.co.isptec.aplm.geskitinfo.presentation.inventory.equipment.edit.EquipmentUpdateScreen
 import ao.co.isptec.aplm.geskitinfo.presentation.location.create.CreateLocationScreen
 import ao.co.isptec.aplm.geskitinfo.presentation.location.detail.LocationDetailScreen
 import ao.co.isptec.aplm.geskitinfo.presentation.location.list.LocationListScreen
@@ -29,7 +34,7 @@ import ao.co.isptec.aplm.geskitinfo.presentation.request.code.RequestCodeScreen
 import ao.co.isptec.aplm.geskitinfo.presentation.request.compose.ComposeRequestScreen
 import ao.co.isptec.aplm.geskitinfo.presentation.request.confirm.PickupConfirmedRequesterScreen
 import ao.co.isptec.aplm.geskitinfo.presentation.request.detail.RequestDetailScreen
-import ao.co.isptec.aplm.geskitinfo.presentation.request.equipment.EquipmentDetailScreen
+import ao.co.isptec.aplm.geskitinfo.presentation.request.equipment.EquipmentDetailScreen as LoanEquipmentDetailScreen
 import ao.co.isptec.aplm.geskitinfo.presentation.request.help.HelpRequestCodeScreen
 import ao.co.isptec.aplm.geskitinfo.presentation.request.help.RequestHelpScreen
 import ao.co.isptec.aplm.geskitinfo.presentation.request.help.SharedRequestsScreen
@@ -49,16 +54,18 @@ import ao.co.isptec.aplm.geskitinfo.presentation.request.transfer.WifiDirectScre
 @Composable
 fun HomeNavigation(
     userSession: UserSession,
+    onLogout: () -> Unit,
     navController: NavHostController = rememberNavController()
 ) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
 
     val technicianRoutes = setOf(
-        HomeRoutes.TECHNICIAN_EQUIPMENT,
         HomeRoutes.TECHNICIAN_REQUESTS,
         HomeRoutes.TECHNICIAN_LOCATIONS,
         HomeRoutes.TECHNICIAN_REPORTS,
+        HomeRoutes.EQUIPMENT_CREATE,
+        HomeRoutes.EQUIPMENT_EDIT,
         HomeRoutes.COMPOSE_REQUEST
     )
 
@@ -79,6 +86,7 @@ fun HomeNavigation(
                 currentRoute == HomeRoutes.DASHBOARD ||
                 currentRoute == HomeRoutes.REQUESTS ||
                 currentRoute == HomeRoutes.LOCATIONS ||
+                currentRoute == HomeRoutes.EQUIPMENT_INVENTORY ||
                 currentRoute == HomeRoutes.ACCOUNT
             ) {
                 BottomNavigationBar(
@@ -135,11 +143,7 @@ fun HomeNavigation(
                 ProfileScreen(
                     userSession = userSession,
                     onNavigateToAlerts = { navController.navigate(HomeRoutes.ALERTS) },
-                    onLogout = {
-                        navController.navigate(HomeRoutes.DASHBOARD) {
-                            popUpTo(0) { inclusive = true }
-                        }
-                    },
+                    onLogout = onLogout,
                     onNavigateToScanQr = { navController.navigate(HomeRoutes.SCAN_CODE) }
                 )
             }
@@ -186,7 +190,7 @@ fun HomeNavigation(
             }
 
             composable(HomeRoutes.EQUIPMENT_DETAIL) {
-                EquipmentDetailScreen(
+                LoanEquipmentDetailScreen(
                     onReportIssue = { navController.navigate("report_issue") },
                     onNavigateBack = { navController.popBackStack() }
                 )
@@ -391,13 +395,60 @@ fun HomeNavigation(
                 )
             }
 
+            // --- Consulta de Inventário e Categorias (Disponível para Solicitante e Técnico) ---
+            composable(HomeRoutes.EQUIPMENT_INVENTORY) {
+                EquipmentInventoryScreen(
+                    userRole = userSession.role,
+                    onNavigateBack = { navController.popBackStack() },
+                    onNavigateToCategories = { navController.navigate(HomeRoutes.CATEGORY_MANAGEMENT) },
+                    onNavigateToCreateEquipment = { navController.navigate(HomeRoutes.EQUIPMENT_CREATE) },
+                    onEquipmentClick = { equipment ->
+                        equipment.id?.let { navController.navigate("inventory_equipment_detail/$it") }
+                    }
+                )
+            }
+
+            composable(HomeRoutes.INVENTORY_EQUIPMENT_DETAIL) { backStackEntry ->
+                val id = backStackEntry.arguments?.getString("id")?.toIntOrNull() ?: 0
+                EquipmentDetailScreen(
+                    equipmentId = id,
+                    userRole = userSession.role,
+                    onNavigateBack = { navController.popBackStack() },
+                    onNavigateToEdit = { eqId -> navController.navigate("equipment_edit/$eqId") }
+                )
+            }
+
+            composable(HomeRoutes.CATEGORY_MANAGEMENT) {
+                CategoryManagementScreen(
+                    userRole = userSession.role,
+                    onNavigateBack = { navController.popBackStack() }
+                )
+            }
+
+            composable(HomeRoutes.EQUIPMENT_CREATE) {
+                if (userSession.role == UserRole.TECHNICIAN) {
+                    EquipmentCreateScreen(
+                        onNavigateBack = { navController.popBackStack() }
+                    )
+                } else {
+                    navController.popBackStack()
+                }
+            }
+
+            composable(HomeRoutes.EQUIPMENT_EDIT) { backStackEntry ->
+                val id = backStackEntry.arguments?.getString("id")?.toIntOrNull() ?: 0
+                if (userSession.role == UserRole.TECHNICIAN) {
+                    EquipmentUpdateScreen(
+                        equipmentId = id,
+                        onNavigateBack = { navController.popBackStack() }
+                    )
+                } else {
+                    navController.popBackStack()
+                }
+            }
+
             // Destinos exclusivos do Técnico.
             if (userSession.role == UserRole.TECHNICIAN) {
-
-                composable(HomeRoutes.TECHNICIAN_EQUIPMENT) {
-                    PlaceholderScreen(title = "Equipamentos")
-                }
-
                 composable(HomeRoutes.TECHNICIAN_REQUESTS) {
                     PlaceholderScreen(title = "Gestão de pedidos")
                 }
